@@ -55,7 +55,7 @@ How does usage differ between the two modes?
 |---|---|
 | **Operations team** | Which lines are busy? When do peaks occur? Which stops are heavily used? Where might operational attention be needed? |
 | **Management** | Overall network performance, trends, comparisons between modes, high level KPIs |
-| **Planning / Mobility team** | Demand patterns, geographic concentration, changes over time, potential areas for future service planning |
+| **Planning / Supply team** | Demand patterns, geographic concentration, changes over time, potential areas for future service planning |
  
 ---
 ## 5. Data Grain
