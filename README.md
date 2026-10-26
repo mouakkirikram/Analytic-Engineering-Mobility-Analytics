@@ -62,6 +62,8 @@ How does usage differ between the two modes?
 -- After exploring the data 
 
 ## 6. Architecture
+<img width="515" height="763" alt="architecture" src="https://github.com/user-attachments/assets/674d7673-2d7b-4851-86e7-a5ea0ecbc2c8" />
+
 ## 7. Data Model
 ## 8. KPIs
 ## 9. How to Run
