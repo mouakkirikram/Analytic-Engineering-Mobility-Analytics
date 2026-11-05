@@ -59,8 +59,160 @@ How well is the network used, and how full are the buses?
 | **Management** | Overall network performance, trends, comparisons between user types, high level KPIs |
 | **Supply team** | Demand patterns, geographic concentration, changes over time, potential areas for future service planning |
 
----
-## 5. Data Grain
+## 5. Architecture
+<img width="772" height="1144" alt="image" src="https://github.com/user-attachments/assets/44290631-795b-408f-bbf4-9e619f5c78c0" />
+
+## 6. Data Model
+### 6.1 Source data
+**Entity relationship Diagramm :** Source system tables as delivered, before any dbt transformation
+
+```mermaid
+erDiagram
+  CUSTOMERS ||--|{ USERS : "bills"
+  USERS ||--o{ BOOKINGS : "makes"
+  BUSLINES ||--o{ BOOKINGS : "serves"
+  BUSLINES ||--o{ TRIPS : "runs"
+  BUSLINES ||--o{ DRIVERS : "home line"
+  TRIPS |o--o{ BOOKINGS : "carries"
+  DRIVERS ||--o{ TRIPS : "drives"
+  VEHICLES ||--o{ TRIPS : "used in"
+  VEHICLES ||--|| DRIVERS : "assigned to"
+  STOPS ||--o{ BOOKINGS : "pickup or dropoff"
+  PROMO_CODES |o--o{ BOOKINGS : "discounts"
+
+  CUSTOMERS {
+    string customer_id PK
+    string customer_type "B2C or B2B"
+    string company_name
+    string industry
+    date contract_start_date
+    decimal contract_discount_rate
+    string billing_mode
+    string account_manager
+    int contracted_employees
+    timestamp created_at
+  }
+  USERS {
+    string user_id PK
+    string customer_id FK
+    string first_name
+    string last_name
+    string email
+    string phone_number
+    timestamp date_joined
+    string home_address
+    string work_address
+    string device
+    string acquisition_channel
+    string preferred_language
+    string account_status
+  }
+  BOOKINGS {
+    string booking_id PK
+    string booked_from
+    timestamp created_at
+    string status
+    timestamp cancellation_time
+    string cancellation_reason
+    string user_id FK
+    string first_name
+    string last_name
+    string email
+    string origin_address
+    string destination_address
+    timestamp scheduled_pickup_time
+    timestamp actual_pickup_time
+    timestamp actual_dropoff_time
+    string busline_id FK
+    string busline_name
+    string trip_id FK
+    string ride_direction
+    string driver_id "copy of trips.driver_id"
+    string driver "full name"
+    int driver_rating
+    int service_rating
+    decimal initial_price
+    string discount_code FK
+    decimal discount_amount
+    decimal vat_20pct "VAT 20%"
+    decimal price_vat_included "Price VAT included"
+    string payment_mode
+    string payment_status
+    string pickup "stop name"
+    string pickup_stop_id FK
+    string dropoff "stop name"
+    string dropoff_stop_id FK
+  }
+  BUSLINES {
+    string busline_id PK
+    string busline_name
+    string origin_zone
+    string destination_hub
+    decimal distance_km
+    int typical_duration_min
+    date launch_date
+    decimal launch_fare_vat_excl
+    decimal current_fare_vat_excl
+    date fare_change_date
+    string status
+  }
+  TRIPS {
+    string trip_id PK
+    string busline_id FK
+    string direction
+    timestamp scheduled_departure
+    timestamp actual_departure
+    timestamp actual_arrival
+    string driver_id FK
+    string vehicle_id FK
+    int seats_capacity
+    int seats_booked
+  }
+  DRIVERS {
+    string driver_id PK
+    string first_name
+    string last_name
+    string phone_number
+    date hire_date
+    date termination_date
+    string employment_type
+    string home_busline_id FK
+    string licence_category
+    int years_of_experience
+    string vehicle_id FK
+    string status
+  }
+  VEHICLES {
+    string vehicle_id PK
+    string plate_number
+    string make
+    string model
+    int seats
+    string fuel_type
+    int model_year
+    date acquired_date
+  }
+  STOPS {
+    string stop_id PK
+    string stop_name
+    string zone
+    string zone_type
+    decimal latitude
+    decimal longitude
+  }
+  PROMO_CODES {
+    string discount_code PK
+    string discount_type
+    decimal discount_value
+    date valid_from
+    date valid_to
+    string target_audience
+    string campaign
+    int max_uses_per_user
+  }
+```
+
+### 6.2 Data Grain
 | Table | Grain (one row = …) | Primary key |
 |---|---|---|
 | ***bookings*** | One seat booked by one user for one direction of travel (a round trip = 2 rows) | `Booking ID` |
@@ -73,11 +225,6 @@ How well is the network used, and how full are the buses?
 | ***stops*** | One physical stop (2 per residential zone, 2 per business hub) | `Stop ID` |
 | ***promo_codes*** | One discount code | `Discount Code` |
 
-
-## 6. Architecture
-<img width="772" height="1144" alt="image" src="https://github.com/user-attachments/assets/44290631-795b-408f-bbf4-9e619f5c78c0" />
-
-
-## 7. Data Model
-## 8. KPIs
-## 9. How to Run
+### 6.3 Analytics model star schema (fct / dim) once I'll have it
+## 7. KPIs
+## 8. How to Run
