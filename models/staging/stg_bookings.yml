@@ -1,0 +1,68 @@
+
+version: 2
+
+models:
+  - name: stg_bookings
+    description: cleanned and standardized bookings data
+
+    columns:
+      - name: booking_id
+        description: Unique identifier of the booking (primary key).
+        data_tests:
+          - unique
+          - not_null
+
+      - name: booked_at
+        description: Timestamp when the booking was created.
+        data_tests:
+          - not_null
+
+      - name: user_id
+        description: User who made the booking.
+        data_tests:
+          - not_null
+          # Uncomment once stg_users exists:
+          # - relationships:
+          #     arguments:
+          #       to: ref('stg_users')
+          #       field: user_id
+
+      - name: busline_id
+        description: Busline of the booking.
+        # Uncomment once stg_buslines exists:
+        # data_tests:
+        #   - relationships:
+        #       arguments:
+        #         to: ref('stg_buslines')
+        #         field: busline_id
+
+      - name: trip_id
+        description: Trip the booking is attached to.
+        # Uncomment once stg_trips exists:
+        # data_tests:
+        #   - relationships:
+        #       arguments:
+        #         to: ref('stg_trips')
+        #         field: trip_id
+
+      - name: booking_status
+        description: Lifecycle status of the booking.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - completed
+                  - cancelled
+                  - no_show
+
+      - name: payment_status
+        description: Payment status of the booking.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  - invoiced
+                  - paid
+                  - not_charged
+                  - refunded

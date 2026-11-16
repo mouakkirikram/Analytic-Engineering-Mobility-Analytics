@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_trips
+    description: Cleaned and standardized trip data
+
+    columns:
+      - name: trip_id
+        description: Unique identifier of each trip
+        data_tests:
+          - unique
+          - not_null
+
+      - name: busline_id
+        description: Busline the trip belongs to.
+        data_tests:
+          - not_null
+          # - relationships:
+          #     to: ref('stg_buslines')
+          #     field: busline_id
+
+      - name: direction
+        description: Direction of the trip
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - outbound
+                  - return
+
+      - name: scheduled_departure
+        description: Planned departure datetime
+        data_tests:
+          - not_null
+
+      - name: actual_departure
+        description: Actual departure datetime
+        data_tests:
+          - not_null
+
+      - name: actual_arrival
+        description: Actual arrival datetime
+        data_tests:
+          - not_null
+
+      - name: driver_id
+        description: Identifier of the assigned driver
+        data_tests:
+          - not_null
+        #   - relationships:
+        #       to: ref('stg_drivers')
+        #       field: driver_id
+
+      - name: vehicle_id
+        description: Identifier of the assigned vehicle
+        data_tests:
+          - not_null
+        #   - relationships:
+        #       to: ref('stg_vehicles')
+        #       field: vehicle_id
+      - name: seats_capacity
+        description: Maximum passenger capacity of the vehicle
+        data_tests:
+          - not_null
+
+      - name: seats_booked
+        description: Number of seats booked for the trip
+        data_tests:
+          - not_null

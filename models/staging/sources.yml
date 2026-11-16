@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw source data ingested from CSV files into DuckDB by scripts/data_ingestion.py"
+
+    schema: raw
+    tables:
+      - name: bookings
+        description: "One row per booking (a passenger reserving a seat on a trip)."
+      - name: trips
+        description: "One row per scheduled bus run on a busline, with capacity and seats booked."
+      - name: users
+        description: "User information, including personal details and customer references."
+      - name: customers
+        description: "Customer accounts (individuals or companies with contracts and discount rates)."
+      - name: buslines
+        description: "Bus lines with distance, typical duration and fares."
+      - name: stops
+        description: "Pickup / dropoff stops with zone and GPS coordinates."
+      - name: drivers
+        description: "Drivers, linked to a home busline and a vehicle."
+      - name: vehicles
+        description: "Fleet: plate, make, model, seats, fuel type."
+      - name: promo_codes
+        description: "Discount codes with type, value, validity window and target audience."

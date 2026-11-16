@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: cleanned and standardized users data
+    columns:
+      - name: user_id
+        description: Unique user id
+        data_tests:
+            - unique
+            - not_null
+
+      - name: acquisition_channel
+        description: The channel through which the user was acquired 
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - word_of_mouth
+                  - employer_onboarding
+                  - referral
+                  - google_search
+                  - instagram
+                  - tiktok
+                  - facebook_ads
+
+      - name: preferred_language
+        description : The user's preferred application language
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - fr
+                  - ar
+                  - en
+
+      - name: account_status
+        description: The current status of the user's account
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - active
+                  - suspended
+                  - deleted
