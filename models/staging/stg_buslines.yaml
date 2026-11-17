@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_buslines
+    description: cleanned and standardized bookings data
+
+
+    data_tests:
+      # A fare change should not predate the line's launch 
+      - dbt_utils.expression_is_true:
+          expression: "fare_change_date >= launch_date"
+          config:
+            severity: warn
+
+    columns:
+      - name: busline_id
+        description: Primary key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: busline_name
+        description: Human readable line name.
+        data_tests:
+          - not_null
+
+      - name: origin_zone
+        description: Neighbourhood the line departs from.
+        data_tests:
+          - not_null
+
+      - name: destination_hub
+        description:  destination of the line.
+        data_tests:
+          - not_null
+
+      - name: launch_date
+        description: Date the line started operating.
+        data_tests:
+          - not_null
+
+      - name: launch_fare_vat_excl
+        description: Initial fare excluding VAT
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: false
+
+      - name: current_fare_vat_excl
+        description: Current fare excluding VAT
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: false
+
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['active', 'inactive', 'suspended']

@@ -1,0 +1,66 @@
+
+version: 2
+
+models:
+  - name: stg_customers
+    description: >
+      A customer is either an individual (B2C) or a company (B2B). Contract fields are
+      only filled for B2B customers.
+
+    data_tests:
+      # B2B customers must have a company name and a contract
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: >
+              customer_type <> 'B2b'
+              or (
+                company_name is not null
+                and contract_start_date is not null
+              )
+
+    columns:
+      - name: customer_id
+        description: Unique identifier of the customer (primary key).
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_type
+        description: Type of customer, individual (B2C) or company (B2B).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['B2C', 'B2B']
+
+      - name: company_name
+        description: Company name (B2B only).
+        data_tests:
+          - not_null
+
+      - name: industry
+        description: Industry of the company (B2B only).
+
+      - name: contract_start_date
+        description: Start date of the corporate contract (B2B only).
+
+      - name: contract_discount_rate
+        description: Contract discount as a fraction (0.10 = 10%), B2B only.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+
+      - name: billing_mode
+        description: How the customer is billed.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['pay_per_ride', 'monthly_invoice', 'prepaid_credit']
+
+      - name: created_at
+        description: Timestamp when the customer account was created.
+        data_tests:
+          - not_null

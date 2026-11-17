@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: stg_vehicles
+    description: Cleaned and standardized vehicle fleet data
+
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "seats > 0"
+
+      # A vehicle can't be built after it was acquired (warn, not fail)
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "model_year <= extract(year from acquired_date)"
+            config:
+              severity: warn
+
+    columns:
+      - name: vehicle_id
+        description: Unique identifier of each vehicle
+        data_tests:
+          - unique
+          - not_null
+
+      - name: plate_number
+        description: Vehicle registration plate number
+        data_tests:
+          - unique
+          - not_null
+
+      - name: seats
+        description: Maximum passenger seating capacity
+        data_tests:
+          - not_null
+
+      - name: fuel_type
+        description: Vehicle fuel or energy type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - electric
+                  - diesel
+
+      - name: model_year
+        description: Year the vehicle model was manufactured
+        data_tests:
+          - not_null
+
+      - name: acquired_date
+        description: Date the vehicle was acquired
+        data_tests:
+          - not_null

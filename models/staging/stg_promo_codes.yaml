@@ -1,0 +1,61 @@
+version: 2
+
+models:
+  - name: stg_promo_codes
+    description: Cleaned and standardized promotional codes data.
+
+    columns:
+      - name: discount_code
+        description: Unique promotional code.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: discount_type
+        description: Type of discount applied.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [fixed_amount, percentage]
+
+      - name: discount_value
+        description: Discount amount or percentage.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: false
+
+      - name: valid_from
+        description: Start date of the promotion validity.
+        data_tests:
+          - not_null
+
+      - name: valid_to
+        description: End date of the promotion validity.
+        data_tests:
+          - not_null
+
+      - name: target_audience
+        description: Audience eligible for the promotion.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [referred_users, new_users, all_b2c]
+
+      - name: max_uses_per_user
+        description: Maximum number of times a user can use the code.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                inclusive: false
+
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "valid_to >= valid_from"

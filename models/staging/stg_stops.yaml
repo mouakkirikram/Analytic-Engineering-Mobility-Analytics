@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: stg_stops
+    description: Cleaned and standardized stops data.
+
+    columns:
+      - name: stop_id
+        description: Unique identifier of each stop.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: stop_name
+        description: Name of the stop.
+        data_tests:
+          - not_null
+
+      - name: zone
+        description: Geographic zone where the stop is located.
+        data_tests:
+          - not_null
+
+      - name: zone_type
+        description: Type of zone associated with the stop.
+        data_tests:
+          - not_null
+
+      - name: latitude
+        description: Geographic latitude of the stop.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -90
+                max_value: 90
+
+      - name: longitude
+        description: Geographic longitude of the stop.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: -180
+                max_value: 180

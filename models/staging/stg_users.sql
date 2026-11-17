@@ -20,17 +20,17 @@ processed_data as (
     select
         customer_id,
         user_id,
-        first_name,
-        last_name,
-        email,
+        trim(first_name) as first_name,
+        trim(last_name) as last_name,
+        trim(email) as email,
         phone_number,
         try_strptime(date_joined, '%Y-%m-%d %H:%M:%S') as date_joined,
-        home_address,
-        work_address,
-        device,
-        acquisition_channel,
-        preferred_language,
-        account_status
+        trim(home_address) as home_address,
+        trim(work_address) as work_address,
+        trim(device) as device,
+        trim(acquisition_channel) as acquisition_channel,
+        trim(preferred_language) as preferred_language,
+        trim(account_status) as account_status
     from rename_columns
 )
 select *

@@ -20,7 +20,7 @@ processed_data as (
     select
         trip_id,
         busline_id,
-        direction,
+        trim(direction) as direction,
         try_strptime(scheduled_departure, '%Y-%m-%d %H:%M:%S') as scheduled_departure,
         try_strptime(actual_departure, '%Y-%m-%d %H:%M:%S') as actual_departure,
         try_strptime(actual_arrival, '%Y-%m-%d %H:%M:%S') as actual_arrival,

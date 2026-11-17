@@ -4,6 +4,21 @@ models:
   - name: stg_trips
     description: Cleaned and standardized trip data
 
+    data_tests:
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "seats_booked <= seats_capacity"
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "actual_arrival >= actual_departure"
+
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "seats_capacity > 0"
+
+      - dbt_utils.expression_is_true:
+          arguments:
+            expression: "seats_booked >= 0"
     columns:
       - name: trip_id
         description: Unique identifier of each trip
@@ -15,9 +30,10 @@ models:
         description: Busline the trip belongs to.
         data_tests:
           - not_null
-          # - relationships:
-          #     to: ref('stg_buslines')
-          #     field: busline_id
+          - relationships:
+              arguments:
+                to: ref('stg_buslines')
+                field: busline_id
 
       - name: direction
         description: Direction of the trip

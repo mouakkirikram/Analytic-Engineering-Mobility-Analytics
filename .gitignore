@@ -7,3 +7,7 @@ logs/
 *.duckdb
 .env
 data/warehouse.duckdb
+
+# Local dbt configuration
+profiles.yml
+.user.yml
