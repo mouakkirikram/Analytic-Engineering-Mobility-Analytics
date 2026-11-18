@@ -1,0 +1,67 @@
+version: 2
+
+models:
+  - name: stg_drivers
+    description: Staging model for drivers. One row per driver.
+ 
+    data_tests:
+      # Status must agree with the termination date:
+      # inactive <=> has a termination date
+      - dbt_utils.expression_is_true:
+          expression: "(status = 'inactive') = (termination_date is not null)"
+      # Can't leave before being hired
+      - dbt_utils.expression_is_true:
+          expression: "termination_date is null or termination_date >= hire_date"
+
+    columns:
+      - name: driver_id
+        description: Primary key
+        data_tests:
+          - unique
+          - not_null
+
+      - name: home_busline_id
+        description: Busline the driver is primarily assigned to.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_buslines')
+              field: busline_id
+
+      - name: vehicle_id
+        description: Vehicle usually driven by this driver.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_vehicles')
+              field: vehicle_id
+
+      - name: first_name
+        data_tests:
+          - not_null
+
+      - name: last_name
+        data_tests:
+          - not_null
+
+      - name: phone_number
+        description: Moroccan mobile number 
+        data_tests:
+          - not_null
+
+      - name: employment_type
+        description: Whether the driver is a direct employee or a partner operator.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['employee', 'partner_operator']
+
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['active', 'inactive']
+
+      - name: hire_date
+        data_tests:
+          - not_null

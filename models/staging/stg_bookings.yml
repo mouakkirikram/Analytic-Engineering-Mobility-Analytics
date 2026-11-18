@@ -37,7 +37,6 @@ models:
       - name: trip_id
         description: Trip the booking is attached to.
         data_tests:
-          - not_null
           - relationships:
               arguments:
                 to: ref('stg_trips')

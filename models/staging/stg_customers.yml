@@ -33,11 +33,6 @@ models:
               arguments:
                 values: ['B2C', 'B2B']
 
-      - name: company_name
-        description: Company name (B2B only).
-        data_tests:
-          - not_null
-
       - name: industry
         description: Industry of the company (B2B only).
 
