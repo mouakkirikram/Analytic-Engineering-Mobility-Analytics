@@ -7,8 +7,8 @@ with validated_bookings as (
         busline_id,
         busline_name
     from {{ ref('stg_bookings')}}
-    where booking_status in ('completed', 'no_show')
-        and payment_status in ('paid', 'invoiced')
+    where booking_status = 'completed'
+      and actual_pickup_at is not null
     order by actual_pickup_at
 ),
 
