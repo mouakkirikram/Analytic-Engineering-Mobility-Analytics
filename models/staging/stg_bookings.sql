@@ -80,7 +80,7 @@ processed_data as (
         trim(origin_address) as origin_address,
         trim(destination_address) as destination_address,
         try_strptime(scheduled_pickup_at, '%Y-%m-%d %H:%M:%S') as scheduled_pickup_at,
-        try_strptime(ride_date, '%Y-%m-%d %H:%M:%S') as actual_pickup_at,
+        try_strptime(actual_pickup_at, '%Y-%m-%d %H:%M:%S') as actual_pickup_at,
         try_strptime(actual_dropoff_at, '%Y-%m-%d %H:%M:%S') as actual_dropoff_at,
         busline_id,
         trim(busline_name) as busline_name,

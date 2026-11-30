@@ -1,0 +1,35 @@
+version: 2
+
+models:
+  - name: int_bookings_enriched
+    description: One row per booking, enriched with customer, busline, stop and promo information.
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_bookings')
+    columns:
+      - name: booking_id
+        description: Primary key of the booking.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: user_id
+        description: User who made the booking.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_users')
+                field: user_id
+
+      - name: busline_id
+        description: Busline served by the booking.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_buslines')
+                field: busline_id
+
+      - name: trip_id
+        description: Trip carrying the booking. Null for bookings never assigned to a trip (ex cancelled).

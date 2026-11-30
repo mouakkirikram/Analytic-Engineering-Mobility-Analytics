@@ -1,0 +1,31 @@
+version: 2
+
+models:
+  - name: int_users_enriched
+    description: One row per user, with customer information and ride history statistics
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_users')
+    columns:
+      - name: user_id
+        description: Primary key of the user.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: customer_id
+        description: Customer account billing this user.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+
+      - name: customer_type
+        description: B2C or B2B.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['B2B', 'B2C']

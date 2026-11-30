@@ -1,0 +1,61 @@
+
+version: 2
+
+models:
+  - name: int_trips_enriched
+    description: One row per trip, enriched with busline, driver and vehicle information, plus delay, duration and fill rate measures.
+
+    data_tests:
+      - dbt_utils.equal_rowcount:
+          arguments:
+            compare_model: ref('stg_trips')
+
+    columns:
+      - name: trip_id
+        description: Primary key of the trip.
+        data_tests:
+          - unique
+          - not_null
+
+      - name: busline_id
+        description: Busline operating the trip.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_buslines')
+                field: busline_id
+
+      - name: driver_id
+        description: Driver assigned to the trip.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_drivers')
+                field: driver_id
+
+      - name: vehicle_id
+        description: Vehicle assigned to the trip.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_vehicles')
+                field: vehicle_id
+
+      - name: seats_available
+        description: Seats capacity minus seats booked. Negative values indicate overbooking.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= 0"
+              config:
+                severity: warn
+
+      - name: fill_rate
+        description: Seats booked divided by seats capacity.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "between 0 and 1"
+              config:
+                severity: warn

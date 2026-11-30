@@ -1,6 +1,9 @@
 with bookings as (
     select * from {{ ref('stg_bookings') }}
 ),
+users as (
+    select * from {{ ref('stg_users')}}
+),
 customers as (
     select * from {{ ref('stg_customers') }}
 ),
@@ -19,8 +22,8 @@ dropoff_stop as (
 
 select
     -- Bookings informations
-    date_trunc('week', bookings.actual_pickup_at) as week_ride, -- Monday's date of the week
-    date_trunc('month', bookings.actual_pickup_at) as month_ride, -- 01 of the month
+    date_trunc('week', b.actual_pickup_at) as week_ride, -- Monday's date of the week
+    date_trunc('month', b.actual_pickup_at) as month_ride, -- 01 of the month
     b.booking_id,
     b.booked_from,
     b.booked_at,
@@ -82,14 +85,14 @@ select
     b.discount_code is not null as has_promo,
     case
     when b.discount_code is null then null
-    when cast(b.created_at as date) between p.valid_from and p.valid_to then true
+    when cast(b.booked_at as date) between p.valid_from and p.valid_to then true
     else false
 end as promo_valid_at_booking
 from bookings b
 left join users u 
     on b.user_id = u.user_id
-left join customer c
-    on b.user_id = c.user_id
+left join customers c
+    on u.customer_id = c.customer_id
 left join buslines bl
     on b.busline_id = bl.busline_id
 left join promo p

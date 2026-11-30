@@ -18,7 +18,7 @@ user_bookings_stats as (
         min(actual_pickup_at) as date_first_ride,
         min(week_ride) as week_first_ride,
         min(month_ride) as month_first_ride,
-        max(date_ride) as date_last_ride,
+        max(actual_pickup_at) as date_last_ride,
         max(week_ride) as week_last_ride,
         max(month_ride) as month_last_ride,
         count(*) as count_confirmed_rides,
