@@ -19,28 +19,60 @@ dropoff_stop as (
 
 select
     -- Bookings informations
-    b.*,
-    date_diff('minute', b.scheduled_pickup_at,b.actual_pickup_at) as pickup_delay_min,
-    date_diff('minute', b.actual_pickup_at, b.actual_dropoff_at)    as ride_duration_min,
     date_trunc('week', bookings.actual_pickup_at) as week_ride, -- Monday's date of the week
     date_trunc('month', bookings.actual_pickup_at) as month_ride, -- 01 of the month
+    b.booking_id,
+    b.booked_from,
+    b.booked_at,
+    b.booking_status,
+    b.cancelled_at,
+    b.cancellation_reason,
+    b.origin_address,
+    b.destination_address,
+    b.scheduled_pickup_at,
+    b.actual_pickup_at,
+    b.actual_dropoff_at,
+    b.driver_id,
+    b.driver_name,
+    b.driver_rating,
+    b.service_rating,
+    b.initial_price,
+    b.discount_code,
+    b.discount_amount,
+    b.vat_amount,
+    b.paid_amount,
+    b.payment_mode,
+    b.payment_status,
+    date_diff('minute', b.scheduled_pickup_at,b.actual_pickup_at) as pickup_delay_min,
+    date_diff('minute', b.actual_pickup_at, b.actual_dropoff_at)    as ride_duration_min,
+
     -- User and customer information
+    b.user_id,
+    b.first_name,
+    b.last_name,
+    b.email, 
     c.customer_id,
     c.customer_type,
     c.industry,
+
     -- trip info
     b.busline_id,
     bl.busline_name,
     b.ride_direction,
-    b.trip_id
+    b.trip_id,
+
     -- Pickup information
-    pickup.stop_name as pickup_stop_name,
+    b.pickup_address,
+    b.pickup_stop_id,
     pickup.zone as pickup_zone,
     pickup.zone_type as pickup_zone_type,
+
     -- Dropoff information
-    dropoff.stop_name as dropoff_stop_name,
+    b.dropoff_address,
+    b.dropoff_stop_id,
     dropoff.zone as dropoff_zone,
     dropoff.zone_type as dropoff_zone_type,
+
     -- promo codes 
     p.discount_type,
     p.discount_value,
@@ -49,19 +81,20 @@ select
     p.max_uses_per_user,
     b.discount_code is not null as has_promo,
     case
-        when b.discount_code is null then null
-        else cast(b.created_at as date) between p.valid_from and p.valid_to
-            then true
-        else false
-    end as promo_valid_at_booking
+    when b.discount_code is null then null
+    when cast(b.created_at as date) between p.valid_from and p.valid_to then true
+    else false
+end as promo_valid_at_booking
 from bookings b
+left join users u 
+    on b.user_id = u.user_id
 left join customer c
     on b.user_id = c.user_id
 left join buslines bl
     on b.busline_id = bl.busline_id
 left join promo p
     on b.discount_code = p.discount_code
-left join stops pickup
+left join pickup_stop pickup
     on b.pickup_stop_id = pickup.stop_id
-left join stops dropoff
+left join dropoff_stop dropoff
     on b.dropoff_stop_id = dropoff.stop_id
