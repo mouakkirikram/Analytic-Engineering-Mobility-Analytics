@@ -1,5 +1,6 @@
 with rename_columns as (
     select
+        -- noqa: disable=RF06
         "Booking ID" as booking_id,
         "Booked From" as booked_from,
         "Created At" as booked_at,
@@ -18,7 +19,7 @@ with rename_columns as (
         "Busline id" as busline_id,
         "Busline name" as busline_name,
         "Trip ID" as trip_id,
-        "Ride Direction" AS ride_direction,
+        "Ride Direction" as ride_direction,
         "Driver ID" as driver_id,
         "Driver" as driver_name,
         "Driver Rating" as driver_rating,
@@ -34,9 +35,9 @@ with rename_columns as (
         "Pickup Stop ID" as pickup_stop_id,
         "Dropoff" as dropoff_address,
         "Dropoff Stop ID" as dropoff_stop_id,
-        "_source_file" as _source_file,
-        "_ingested_at" as _ingested_at
-    from {{ source('raw', 'bookings')}}
+        _source_file,
+        _ingested_at
+    from {{ source('raw', 'bookings') }}
 ),
 
 ranked_bookings as (
@@ -60,8 +61,9 @@ deduplicated as (
 
     select *
     from ranked_bookings
-    where booking_id is null
-       or row_num = 1
+    where
+        booking_id is null
+        or row_num = 1
 ),
 
 processed_data as (
@@ -88,20 +90,20 @@ processed_data as (
         trim(ride_direction) as ride_direction,
         driver_id,
         trim(driver_name) as driver_name,
-        try_cast(nullif(trim(driver_rating), '') as decimal(3,2)) as driver_rating,
-        try_cast(nullif(trim(service_rating), '') as decimal(3,2)) as service_rating,
-        try_cast(nullif(trim(initial_price), '') as decimal(10,2)) as initial_price,
+        try_cast(nullif(trim(driver_rating), '') as decimal(3, 2)) as driver_rating,
+        try_cast(nullif(trim(service_rating), '') as decimal(3, 2)) as service_rating,
+        try_cast(nullif(trim(initial_price), '') as decimal(10, 2)) as initial_price,
         trim(discount_code) as discount_code,
-        try_cast(nullif(trim(discount_amount), '') as decimal(10,2)) as discount_amount,
-        try_cast(nullif(trim(vat_amount), '') as decimal(10,2)) as vat_amount,
-        try_cast(nullif(trim(paid_amount), '') as decimal(10,2)) as paid_amount,
+        try_cast(nullif(trim(discount_amount), '') as decimal(10, 2)) as discount_amount,
+        try_cast(nullif(trim(vat_amount), '') as decimal(10, 2)) as vat_amount,
+        try_cast(nullif(trim(paid_amount), '') as decimal(10, 2)) as paid_amount,
         trim(payment_mode) as payment_mode,
         trim(payment_status) as payment_status,
         trim(pickup_address) as pickup_address,
         pickup_stop_id,
         trim(dropoff_address) as dropoff_address,
         dropoff_stop_id
-    from deduplicated  
+    from deduplicated
 )
 
 select *

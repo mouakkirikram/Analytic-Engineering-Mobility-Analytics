@@ -37,11 +37,11 @@ select
     v.model_year as vehicle_model_year,
     v.acquired_date as vehicle_acquired_date,
     date_diff('minute', t.scheduled_departure, t.actual_departure) as departure_delay_min, -- Minutes between scheduled and actual departure.
-    date_diff('minute', t.actual_departure, t.actual_arrival)      as trip_duration_min, -- Minutes between actual departure and actual arrival.
+    date_diff('minute', t.actual_departure, t.actual_arrival) as trip_duration_min, -- Minutes between actual departure and actual arrival.
     t.seats_capacity - t.seats_booked as seats_available,
     t.seats_booked * 1.0 / nullif(t.seats_capacity, 0) as fill_rate
 
-from {{ ref('stg_trips') }} t
-left join {{ ref('stg_buslines') }} bl on t.busline_id = bl.busline_id
-left join {{ ref('stg_drivers') }}  d  on t.driver_id  = d.driver_id
-left join {{ ref('stg_vehicles') }} v  on t.vehicle_id = v.vehicle_id
+from {{ ref('stg_trips') }} as t
+left join {{ ref('stg_buslines') }} as bl on t.busline_id = bl.busline_id
+left join {{ ref('stg_drivers') }} as d on t.driver_id = d.driver_id
+left join {{ ref('stg_vehicles') }} as v on t.vehicle_id = v.vehicle_id

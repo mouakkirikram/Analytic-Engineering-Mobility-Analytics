@@ -1,7 +1,6 @@
-
 with rename_columns as (
-
     select
+        -- noqa: disable=RF06
         "Customer ID" as customer_id,
         "Customer Type" as customer_type,
         "Company Name" as company_name,
@@ -12,13 +11,10 @@ with rename_columns as (
         "Account Manager" as account_manager,
         "Contracted Employees" as contracted_employees,
         "Created At" as created_at
-
     from {{ source('raw', 'customers') }}
-
 ),
 
 processed_data as (
-
     select
         -- B2C rows have no contract: empty strings become NULL
         customer_id,
@@ -31,9 +27,7 @@ processed_data as (
         nullif(trim(account_manager), '') as account_manager,
         try_cast(nullif(trim(contracted_employees), '') as integer) as contracted_employees,
         try_cast(nullif(trim(created_at), '') as timestamp) as created_at
-
     from rename_columns
-
 )
 
 select *

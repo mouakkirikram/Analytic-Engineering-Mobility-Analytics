@@ -1,21 +1,27 @@
 with bookings as (
     select * from {{ ref('stg_bookings') }}
 ),
+
 users as (
-    select * from {{ ref('stg_users')}}
+    select * from {{ ref('stg_users') }}
 ),
+
 customers as (
     select * from {{ ref('stg_customers') }}
 ),
+
 buslines as (
     select * from {{ ref('stg_buslines') }}
 ),
+
 promo as (
     select * from {{ ref('stg_promo_codes') }}
 ),
+
 pickup_stop as (
     select * from {{ ref('stg_stops') }}
 ),
+
 dropoff_stop as (
     select * from {{ ref('stg_stops') }}
 )
@@ -46,14 +52,14 @@ select
     b.paid_amount,
     b.payment_mode,
     b.payment_status,
-    date_diff('minute', b.scheduled_pickup_at,b.actual_pickup_at) as pickup_delay_min,
-    date_diff('minute', b.actual_pickup_at, b.actual_dropoff_at)    as ride_duration_min,
+    date_diff('minute', b.scheduled_pickup_at, b.actual_pickup_at) as pickup_delay_min,
+    date_diff('minute', b.actual_pickup_at, b.actual_dropoff_at) as ride_duration_min,
 
     -- User and customer information
     b.user_id,
     b.first_name,
     b.last_name,
-    b.email, 
+    b.email,
     c.customer_id,
     c.customer_type,
     c.industry,
@@ -84,20 +90,20 @@ select
     p.max_uses_per_user,
     b.discount_code is not null as has_promo,
     case
-    when b.discount_code is null then null
-    when cast(b.booked_at as date) between p.valid_from and p.valid_to then true
-    else false
-end as promo_valid_at_booking
-from bookings b
-left join users u 
+        when b.discount_code is null then null
+        when cast(b.booked_at as date) between p.valid_from and p.valid_to then true
+        else false
+    end as promo_valid_at_booking
+from bookings as b
+left join users as u
     on b.user_id = u.user_id
-left join customers c
+left join customers as c
     on u.customer_id = c.customer_id
-left join buslines bl
+left join buslines as bl
     on b.busline_id = bl.busline_id
-left join promo p
+left join promo as p
     on b.discount_code = p.discount_code
-left join pickup_stop pickup
+left join pickup_stop as pickup
     on b.pickup_stop_id = pickup.stop_id
-left join dropoff_stop dropoff
+left join dropoff_stop as dropoff
     on b.dropoff_stop_id = dropoff.stop_id

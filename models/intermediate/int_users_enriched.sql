@@ -6,9 +6,10 @@ with validated_bookings as (
         date_trunc('month', actual_pickup_at) as month_ride, -- 01 of the month
         busline_id,
         busline_name
-    from {{ ref('stg_bookings')}}
-    where booking_status = 'completed'
-      and actual_pickup_at is not null
+    from {{ ref('stg_bookings') }}
+    where
+        booking_status = 'completed'
+        and actual_pickup_at is not null
     order by actual_pickup_at
 ),
 

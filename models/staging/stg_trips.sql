@@ -1,9 +1,8 @@
-
 with rename_columns as (
     select
         "Trip ID" as trip_id,
         "Busline ID" as busline_id,
-        "Direction" as direction,
+        direction,
         "Scheduled Departure" as scheduled_departure,
         "Actual Departure" as actual_departure,
         "Actual Arrival" as actual_arrival,
@@ -11,9 +10,7 @@ with rename_columns as (
         "Vehicle ID" as vehicle_id,
         "Seats Capacity" as seats_capacity,
         "Seats Booked" as seats_booked
-
     from {{ source('raw', 'trips') }}
-
 ),
 
 processed_data as (
@@ -27,10 +24,8 @@ processed_data as (
         driver_id,
         vehicle_id,
         try_cast(nullif(trim(seats_capacity), '') as integer) as seats_capacity,
-        try_cast(nullif(trim(seats_booked), '') as integer)   as seats_booked,
-
+        try_cast(nullif(trim(seats_booked), '') as integer) as seats_booked
     from rename_columns
-
 )
 
 select *

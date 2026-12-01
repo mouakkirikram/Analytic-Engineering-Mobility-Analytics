@@ -1,7 +1,6 @@
-
 with rename_columns as (
-
     select
+        -- noqa: disable=RF06
         "Driver ID" as driver_id,
         "First Name" as first_name,
         "Last Name" as last_name,
@@ -14,13 +13,10 @@ with rename_columns as (
         "Years of Experience" as years_of_experience,
         "Vehicle ID" as vehicle_id,
         "Status" as status
-
     from {{ source('raw', 'drivers') }}
-
 ),
 
 processed_data as (
-
     select
         driver_id,
         trim(first_name) as first_name,
@@ -34,9 +30,7 @@ processed_data as (
         cast(years_of_experience as integer) as years_of_experience,
         vehicle_id,
         lower(trim(status)) as status
-
     from rename_columns
-
 )
 
 select *

@@ -1,5 +1,6 @@
 with rename_columns as (
     select
+        -- noqa: disable=RF06
         "Customer ID" as customer_id,
         "User ID" as user_id,
         "First Name" as first_name,
@@ -13,7 +14,7 @@ with rename_columns as (
         "Acquisition Channel" as acquisition_channel,
         "Preferred Language" as preferred_language,
         "Account Status" as account_status
-    from {{ source('raw', 'users')}}
+    from {{ source('raw', 'users') }}
 ),
 
 processed_data as (
@@ -33,5 +34,6 @@ processed_data as (
         trim(account_status) as account_status
     from rename_columns
 )
+
 select *
 from processed_data
