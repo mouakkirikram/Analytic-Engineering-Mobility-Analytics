@@ -1,3 +1,5 @@
+{{ config(materialized='external', location='data/data_output/int_bookings_enriched.csv') }}
+
 with bookings as (
     select * from {{ ref('stg_bookings') }}
 ),
@@ -28,8 +30,8 @@ dropoff_stop as (
 
 select
     -- Bookings informations
-    date_trunc('week', b.actual_pickup_at) as week_ride, -- Monday's date of the week
-    date_trunc('month', b.actual_pickup_at) as month_ride, -- 01 of the month
+    date_trunc('week', b.scheduled_pickup_at) as week_ride, -- Monday's date of the week
+    date_trunc('month', b.scheduled_pickup_at) as month_ride, -- 01 of the month
     b.booking_id,
     b.booked_from,
     b.booked_at,
@@ -73,13 +75,13 @@ select
     -- Pickup information
     b.pickup_address,
     b.pickup_stop_id,
-    pickup.zone as pickup_zone,
+    pickup.stop_zone as pickup_zone,
     pickup.zone_type as pickup_zone_type,
 
     -- Dropoff information
     b.dropoff_address,
     b.dropoff_stop_id,
-    dropoff.zone as dropoff_zone,
+    dropoff.stop_zone as dropoff_zone,
     dropoff.zone_type as dropoff_zone_type,
 
     -- promo codes 

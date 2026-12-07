@@ -1,3 +1,5 @@
+{{ config(materialized='external', location='data/data_output/int_trips_enriched.csv') }}
+
 select
     t.trip_id,
     t.direction as trip_direction,
@@ -31,7 +33,7 @@ select
     v.vehicle_id,
     v.plate_number as vehicle_plate_number,
     v.make as vehicle_make,
-    v.model as vehicle_model,
+    v.vehicle_model,
     v.seats as vehicle_seats,
     v.fuel_type as vehicle_fuel_type,
     v.model_year as vehicle_model_year,
