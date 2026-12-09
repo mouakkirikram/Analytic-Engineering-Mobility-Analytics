@@ -23,7 +23,6 @@ user_bookings_stats as (
         max(week_ride) as week_last_ride,
         max(month_ride) as month_last_ride,
         count(*) as count_confirmed_rides,
-        sum(case when date_diff('day', actual_pickup_at, today()) <= 30 then 1 else 0 end) as count_confirmed_rides_last_30_days,
         first(busline_id) as busline_id_first_ride,
         first(busline_name) as busline_name_first_ride,
         last(busline_id) as busline_id_last_ride,
