@@ -15,7 +15,7 @@ with bookings as (
         driver_rating,
         service_rating,
         -- null status is treated as NOT cancelled
-        coalesce(lower(trim(booking_status)), '') = 'cancelled' as is_cancelled
+        coalesce(booking_status, '') = 'cancelled' as is_cancelled
     from {{ ref('int_bookings_enriched') }}
 
 ),
