@@ -1,17 +1,19 @@
+{{ config(materialized='external', location='data/data_output/int_users_enriched.csv') }}
+
 with validated_bookings as (
     select
         user_id,
         actual_pickup_at,
-        date_trunc('week', actual_pickup_at) as week_ride, -- Monday's date of the week
-        date_trunc('month', actual_pickup_at) as month_ride, -- 01 of the month
+        date_trunc('week', actual_pickup_at) as week_ride,
+        date_trunc('month', actual_pickup_at) as month_ride,
         busline_id,
         busline_name
     from {{ ref('stg_bookings') }}
     where
         booking_status = 'completed'
         and actual_pickup_at is not null
-    order by actual_pickup_at
 ),
+
 
 user_bookings_stats as (
     select
@@ -23,20 +25,11 @@ user_bookings_stats as (
         max(week_ride) as week_last_ride,
         max(month_ride) as month_last_ride,
         count(*) as count_confirmed_rides,
-        sum(case when actual_pickup_at >= current_timestamp - interval 30 day then 1 else 0 end ) as count_confirmed_rides_last_30_days,
-        first(busline_id) as busline_id_first_ride,
-        first(busline_name) as busline_name_first_ride,
-        last(busline_id) as busline_id_last_ride,
-        last(busline_name) as busline_name_last_ride,
-        sum(case
-                when date_diff(
-                    'day',
-                    min(actual_pickup_at) over (partition by user_id),
-                    actual_pickup_at
-                ) = 0 then 1
-                else 0
-            end
-        ) as count_bookings_1st_day
+        sum(case when actual_pickup_at >= current_timestamp - interval 30 day then 1 else 0 end) as count_confirmed_rides_last_30_days,
+        arg_min(busline_id, actual_pickup_at) as busline_id_first_ride,
+        arg_min(busline_name, actual_pickup_at) as busline_name_first_ride,
+        arg_max(busline_id, actual_pickup_at) as busline_id_last_ride,
+        arg_max(busline_name, actual_pickup_at) as busline_name_last_ride
     from validated_bookings
     {{ dbt_utils.group_by(1) }}
 ),
@@ -45,61 +38,19 @@ user_engagement_stats as (
 
     select
         b.user_id,
-
+        sum(case when date_diff('day', s.date_first_ride, b.actual_pickup_at) = 0 then 1 else 0 end) as count_bookings_1st_day,
         -- Calendar week of first ride
-        sum(
-            case
-                when date_diff(
-                    'day',
-                    cast(s.week_first_ride as date),
-                    cast(b.week_ride as date)
-                ) = 0 then 1
-                else 0
-            end
-        ) as count_bookings_1st_week,
-
-        sum(
-            case
-                when date_diff(
-                    'day',
-                    cast(s.week_first_ride as date),
-                    cast(b.week_ride as date)
-                ) = 7 then 1
-                else 0
-            end
-        ) as count_bookings_2nd_week,
-
+        sum(case when date_diff('day', s.week_first_ride, b.week_ride) = 0 then 1 else 0 end) as count_bookings_1st_week,
+        sum(case when date_diff('day', s.week_first_ride, b.week_ride) = 7 then 1 else 0 end) as count_bookings_2nd_week,
         -- First 7 and 30 days after first ride
-        sum(
-            case
-                when date_diff(
-                    'day',
-                    cast(s.date_first_ride as date),
-                    b.date_ride
-                ) between 1 and 7 then 1
-                else 0
-            end
-        ) as count_bookings_next_7_days,
-
-        sum(
-            case
-                when date_diff(
-                    'day',
-                    cast(s.date_first_ride as date),
-                    b.date_ride
-                ) between 1 and 30 then 1
-                else 0
-            end
-        ) as count_bookings_next_30_days
-
+        sum(case when date_diff('day', s.date_first_ride, b.actual_pickup_at) between 1 and 7 then 1 else 0 end) as count_bookings_next_7_days,
+        sum(case when date_diff('day', s.date_first_ride, b.actual_pickup_at) between 1 and 30 then 1 else 0 end) as count_bookings_next_30_days
     from validated_bookings as b
-
     inner join user_bookings_stats as s
         on b.user_id = s.user_id
-
-    group by b.user_id
-
+    {{ dbt_utils.group_by(1) }}
 )
+
 
 select
     -- User information
@@ -136,8 +87,7 @@ select
     s.week_last_ride,
     s.month_last_ride,
     coalesce(s.count_confirmed_rides, 0) as count_confirmed_rides,
-    coalesce(s.count_confirmed_rides_last_30_days, 0)
-        as count_confirmed_rides_last_30_days,
+    coalesce(s.count_confirmed_rides_last_30_days, 0) as count_confirmed_rides_last_30_days,
 
     s.busline_id_first_ride,
     s.busline_name_first_ride,
