@@ -28,10 +28,10 @@ trips as (
         trip_id,
         seats_booked,
         seats_capacity,
-        cast(actual_departure as date) as ride_date,
-        date_trunc('week', actual_departure) as week_ride,
+        cast(scheduled_departure as date) as ride_date,
+        date_trunc('week', scheduled_departure) as week_ride,
         case
-            when dayofweek(actual_departure) in (0, 6) then 'weekend'
+            when dayofweek(scheduled_departure) in (0, 6) then 'weekend'
             else 'weekday'
         end as day_type,
         -- on time = departed at most 3 minutes after scheduled departure
