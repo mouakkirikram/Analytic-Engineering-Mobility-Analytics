@@ -87,7 +87,7 @@ select
     s.week_last_ride,
     s.month_last_ride,
     coalesce(s.count_confirmed_rides, 0) as count_confirmed_rides,
-    coalesce(s.count_confirmed_rides_last_30_days, 0) as count_confirmed_rides_last_30_days,
+    --coalesce(s.count_confirmed_rides_last_30_days, 0) as count_confirmed_rides_last_30_days,
 
     s.busline_id_first_ride,
     s.busline_name_first_ride,

@@ -93,7 +93,7 @@ processed_data as (
         try_cast(nullif(trim(driver_rating), '') as decimal(3, 2)) as driver_rating,
         try_cast(nullif(trim(service_rating), '') as decimal(3, 2)) as service_rating,
         try_cast(nullif(trim(initial_price), '') as decimal(10, 2)) as initial_price,
-        trim(discount_code) as discount_code,
+        nullif(upper(trim(discount_code)), '') as discount_code,
         try_cast(nullif(trim(discount_amount), '') as decimal(10, 2)) as discount_amount,
         try_cast(nullif(trim(vat_amount), '') as decimal(10, 2)) as vat_amount,
         try_cast(nullif(trim(paid_amount), '') as decimal(10, 2)) as paid_amount,
