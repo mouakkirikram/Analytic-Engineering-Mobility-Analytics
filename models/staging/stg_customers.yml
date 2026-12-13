@@ -12,7 +12,7 @@ models:
       - dbt_utils.expression_is_true:
           arguments:
             expression: >
-              customer_type <> 'B2b'
+              customer_type <> 'B2B'
               or (
                 company_name is not null
                 and contract_start_date is not null
