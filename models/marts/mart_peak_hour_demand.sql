@@ -93,6 +93,6 @@ select
 from hourly as h
 join line_peaks as p
     on
-        h.busline_id is not distinct from p.busline_id
+        h.busline_id = p.busline_id
         and h.day_type = p.day_type
         and h.hour_of_day = p.hour_of_day
