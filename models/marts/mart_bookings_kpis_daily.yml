@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: mart_bookings_kpis_daily
+    description: >
+      Daily booking KPIs per busline and customer type, based on the scheduled pickup time. 
+      Counts all bookings whatever their status, with completion, cancellation and no-show rates.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_ride, busline_id, customer_type]
+    columns:
+      - name: date_ride
+        description: Date of the scheduled pickup.
+        data_tests:
+          - not_null
+      - name: day_type
+        description: weekday or weekend from the scheduled pickup.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [weekday, weekend]
+      - name: customer_type
+        description: B2B or B2C
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [B2B, B2C]
+      - name: completion_rate
+        description: count_completed_bookings / count_bookings.
+        data_tests: &rate_0_1
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: cancellation_rate
+        description: count_cancelled_bookings / count_bookings.
+        data_tests: *rate_0_1
+      - name: no_show_rate
+        description: count_no_show_bookings / count_bookings.
+        data_tests: *rate_0_1
+      - name: avg_bookings_per_user
+        description: count_bookings / count_users for the day, line and customer type.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
