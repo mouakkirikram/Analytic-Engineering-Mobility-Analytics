@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: mart_users_kpis_weekly
+    description: >
+      One row per week, segment and rider type (new / returning).
+      A rider is a user with at least one completed ride in the week; a new rider took their very first ride that week.
+      Based on actual pickup time.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['week_ride', 'customer_type', 'rider_type']
+    columns:
+      - name: week_ride
+        description: Week of the rides (Monday of the week).
+        data_tests:
+          - not_null
+      - name: customer_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['B2B', 'B2C', 'UNKNOWN']
+      - name: rider_type
+        description: new if the week is the week of the rider's first completed ride, otherwise returning.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['new', 'returning']
+      - name: count_riders
+        description: Distinct users with at least one completed ride.
+        data_tests:
+          - not_null
+      - name: count_completed_rides
+        description: Completed rides.
+      - name: total_paid_amount
+        description: Sum of paid amounts (VAT included) of the completed rides.
+      - name: avg_rides_per_rider
+        description: count_completed_rides / count_riders.
+      - name: avg_paid_amount_per_rider
+        description: total_paid_amount / count_riders.
