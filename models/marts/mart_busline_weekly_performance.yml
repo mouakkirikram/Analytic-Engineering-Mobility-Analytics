@@ -65,7 +65,7 @@ models:
                 expression: "<= all_bookings"
       - name: cancelled_bookings
         description: Cancelled bookings. Additive.
-           data_tests:
+        data_tests:
           - not_null
       - name: cancellation_rate
         description: cancelled_bookings / all_bookings.
