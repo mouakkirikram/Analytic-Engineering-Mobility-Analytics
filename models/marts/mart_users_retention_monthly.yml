@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: mart_users_retention_monthly
+    description: >
+      One row per cohort month, segment and months since first ride. Counts the riders of the cohort who took at least one 
+      completed ride that month. Months where no rider of a cohort came back have no row (retention 0).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['month_first_ride', 'customer_type', 'months_since_first_ride']
+    columns:
+      - name: month_first_ride
+        description: Cohort month, the month of the rider's first completed ride (1st of the month).
+        data_tests:
+          - not_null
+      - name: customer_type
+        description: Rider segment, B2B or B2C 
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['B2B', 'B2C']
+      - name: months_since_first_ride
+        description: 0 for the cohort month, 1 for the next month, and so on.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: count_cohort_riders
+        description: Size of the cohort (riders whose first ride is in month_first_ride).
+        data_tests:
+          - not_null
+      - name: count_retained_riders
+        description: Riders of the cohort with at least one completed ride in that month.
+        data_tests:
+          - not_null
+      - name: retention_rate
+        description: count_retained_riders / count_cohort_riders.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
