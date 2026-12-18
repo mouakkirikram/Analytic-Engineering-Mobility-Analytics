@@ -1,0 +1,89 @@
+version: 2
+
+models:
+  - name: mart_busline_weekly_performance
+    description: >
+      Weekly performance per busline, split weekday / weekend. Combines booking metrics (from int_bookings_enriched,
+      by scheduled pickup) and trip metrics (from int_trips_enriched, by scheduled departure) with a full outer join, 
+      so a line appears for a period when it had bookings or trips. Lines are ranked by fill rate within each period and day type.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [busline_id, week_ride, day_type]
+    columns:
+      - name: busline_id
+        data_tests:
+          - not_null
+      - name: week_ride
+        description: Monday of the ride week.
+        data_tests:
+          - not_null
+      - name: day_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [weekday, weekend]
+      - name: num_days_with_bookings
+        description: Days with at least one non-cancelled booking.
+        data_tests:
+          - not_null
+      - name: num_days_with_trips
+        description: Days with at least one trip.
+        data_tests:
+          - not_null
+      - name: total_trips
+        description: Trips run. Additive.
+        data_tests:
+          - not_null
+      - name: avg_fill_rate
+        description: total_seats_booked / total_seats_capacity. Null when the line had no trip. Above 1 means overbooking.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+              config:
+                severity: warn
+      - name: on_time_rate
+        description: Share of trips that left at most 3 minutes after scheduled departure (early counts as on time).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: all_bookings
+        description: All bookings, cancelled included. Additive.
+        data_tests:
+          - not_null
+      - name: total_bookings
+        description: Non-cancelled bookings (null status counts as not cancelled). Additive.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= all_bookings"
+      - name: cancelled_bookings
+        description: Cancelled bookings. Additive.
+           data_tests:
+          - not_null
+      - name: cancellation_rate
+        description: cancelled_bookings / all_bookings.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: iso_year
+        description: ISO year of week_ride.
+      - name: week_number
+        description: ISO week number of week_ride (1 to 53).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 53
+      - name: line_rank
+        description: Rank of the line by avg_fill_rate within the period and day type (1 = fullest; lines without trips last).
+        data_tests:
+          - not_null
