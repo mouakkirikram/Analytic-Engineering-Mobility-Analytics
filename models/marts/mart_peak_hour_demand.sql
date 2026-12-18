@@ -1,8 +1,5 @@
 {{ config(materialized='external', location='data/data_output/mart_peak_hour_demand.csv') }}
 
--- Grain: one row per busline x ride_date x hour_of_day x customer_type
--- (hours with zero completed rides do not appear)
-
 with completed_rides as (
 
     select
@@ -18,13 +15,16 @@ with completed_rides as (
             else 'weekday'
         end as day_type
     from {{ ref('int_bookings_enriched') }}
-    where booking_status = 'completed'
+    where
+        booking_status = 'completed'
         and actual_pickup_at is not null
+        and busline_id is not null
 
 ),
 
 hourly as (
 
+    -- Rides and riders per line, day, hour and customer type (the mart grain).
     select
         busline_id,
         busline_name,
@@ -39,24 +39,38 @@ hourly as (
 
 ),
 
--- Peak = busiest hours of a line, judged separately for weekdays and weekends,
--- on the AVERAGE rides per day (fair when hours have a different number of days)
-line_hours as (
+line_days as (
 
     select
         busline_id,
         day_type,
-        hour_of_day,
-        sum(count_rides) as line_hour_rides,
-        count(distinct ride_date) as line_hour_days,
-        sum(count_rides) * 1.0 / count(distinct ride_date) as avg_rides_per_day
-    from hourly
-    {{ dbt_utils.group_by(3) }}
+        count(distinct ride_date) as line_operating_days
+    from completed_rides
+    {{ dbt_utils.group_by(2) }}
+
+),
+
+line_hours as (
+
+    -- Average rides per operating day, per line x day type x hour, all customer types.
+    select
+        h.busline_id,
+        h.day_type,
+        h.hour_of_day,
+        d.line_operating_days,
+        sum(h.count_rides) * 1.0 / d.line_operating_days as avg_rides_per_day
+    from hourly as h
+    inner join line_days as d
+        on
+            h.busline_id = d.busline_id
+            and h.day_type = d.day_type
+    {{ dbt_utils.group_by(4) }}
 
 ),
 
 line_peaks as (
 
+    -- Rank hours within each line and day type, 1 = busiest.
     select
         busline_id,
         day_type,
@@ -77,21 +91,24 @@ select
     h.day_type,
     h.hour_of_day,
     case
-        when h.hour_of_day < 12 then 'morning'
-        when h.hour_of_day < 17 then 'afternoon'
+        -- 05-12 morning, 13-18 afternoon, 19-04 evening
+        when h.hour_of_day between 5 and 12 then 'morning'
+        when h.hour_of_day between 13 and 18 then 'afternoon'
         else 'evening'
     end as time_period,
     h.customer_type,
     h.count_rides,
     h.count_users,
+    -- Share of the line's rides that day; sums to 1 per busline x ride_date.
     1.0 * h.count_rides / sum(h.count_rides) over (
         partition by h.busline_id, h.ride_date
     ) as share_of_line_day_rides,
+    -- Line-level benchmarks, repeated on every row: do not sum.
     p.line_hour_avg_rides_per_day,
     p.line_hour_rank,
     p.line_hour_rank <= 3 as is_peak_hour
 from hourly as h
-join line_peaks as p
+inner join line_peaks as p
     on
         h.busline_id = p.busline_id
         and h.day_type = p.day_type
