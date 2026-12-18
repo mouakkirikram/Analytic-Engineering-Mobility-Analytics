@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: mart_users_kpis_monthly
+    description: >
+      One row per month, segment and rider type (new / returning).
+      A rider is a user with at least one completed ride in the month; a new rider took their very first ride that month.
+      Based on actual pickup time.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['month_ride', 'customer_type', 'rider_type']
+    columns:
+      - name: month_ride
+        description: Month of the rides (1st of the month).
+        data_tests:
+          - not_null
+      - name: customer_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['B2B', 'B2C', 'UNKNOWN']
+      - name: rider_type
+        description: new if the month is the month of the rider's first completed ride, otherwise returning.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['new', 'returning']
+      - name: count_riders
+        description: Distinct users with at least one completed ride.
+        data_tests:
+          - not_null
+      - name: count_completed_rides
+        description: Completed rides.
+      - name: total_paid_amount
+        description: Sum of paid amounts (VAT included) of the completed rides.
+      - name: avg_rides_per_rider
+        description: count_completed_rides / count_riders.
+      - name: avg_paid_amount_per_rider
+        description: total_paid_amount / count_riders.
