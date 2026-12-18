@@ -1,0 +1,76 @@
+version: 2
+
+models:
+  - name: mart_new_users_activation_weekly
+    description: >
+      One row per cohort week (the week of a rider's first completed ride) and segment. 
+      Shows how many new riders came back in the following week and in the 7 / 30 days after their first ride (active = 1+ ride, engaged = 5+ rides).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ['week_first_ride', 'customer_type']
+    columns:
+      - name: week_first_ride
+        description: Cohort week (Monday of the week).
+        data_tests:
+          - not_null
+      - name: customer_type
+        description: Rider segment, B2B or B2C
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['B2B', 'B2C']
+      - name: count_new_riders
+        description: Riders whose first completed ride is in the cohort.
+        data_tests:
+          - not_null
+      - name: count_active_next_week
+        description: New riders with at least one ride in the calendar week after the week of their first ride.
+      - name: count_active_next_7_days
+        description: New riders with at least one ride in the 7 days after their first ride.
+      - name: count_active_next_30_days
+        description: New riders with at least one ride in the 30 days after their first ride.
+      - name: count_engaged_next_7_days
+        description: New riders with 5 or more rides in the 7 days after their first ride.
+      - name: count_engaged_next_30_days
+        description: New riders with 5 or more rides in the 30 days after their first ride.
+      - name: active_next_week_rate
+        description: count_active_next_week / count_new_riders.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: active_next_7_days_rate
+        description: count_active_next_7_days / count_new_riders.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: active_next_30_days_rate
+        description: count_active_next_30_days / count_new_riders.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: engaged_next_7_days_rate
+        description: count_engaged_next_7_days / count_new_riders.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: engaged_next_30_days_rate
+        description: count_engaged_next_30_days / count_new_riders.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: is_cohort_complete
+        description: False while the 30 day window of some riders in the cohort is not over yet (rates are still going up). Filter on true to compare cohorts.
+        data_tests:
+          - not_null
