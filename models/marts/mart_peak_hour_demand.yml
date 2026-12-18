@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: mart_peak_hour_demand
+    description: >
+      Completed rides per busline, ride date, hour of day and customer type, based on
+      actual pickup time. Flags each line's 3 busiest hours (by average rides per
+      operating day), separately for weekdays and weekends. Hours with no ride have no row.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [busline_id, ride_date, hour_of_day, customer_type]
+    columns:
+      - name: busline_id
+        data_tests:
+          - not_null
+      - name: ride_date
+        data_tests:
+          - not_null
+      - name: day_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [weekday, weekend]
+      - name: hour_of_day
+        description: Hour of the actual pickup, 0 to 23.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 23
+      - name: time_period
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [morning, afternoon, evening]
+      - name: customer_type
+        data_tests:
+          - not_null
+      - name: count_rides
+        description: Completed rides. Additive.
+        data_tests:
+          - not_null
+      - name: count_users
+        description: Distinct riders. Not additive across rows.
+      - name: share_of_line_day_rides
+        description: count_rides / all completed rides of the line that day.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: line_hour_avg_rides_per_day
+        description: Line-level average rides in this hour per operating day of the same day type. Repeated on each row; do not sum.
+      - name: line_hour_rank
+        description: 1 = busiest hour of the line for this day type (dense_rank, ties share a rank).
+      - name: is_peak_hour
+        description: True when line_hour_rank <= 3.
