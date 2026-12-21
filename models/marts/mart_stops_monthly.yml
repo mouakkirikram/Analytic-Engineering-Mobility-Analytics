@@ -1,0 +1,69 @@
+version: 2
+
+models:
+  - name: mart_stops_monthly
+    description: >
+      One row per stop and month (month of the actual pickup). Completed rides only: each ride is a boarding at its pickup stop and an alighting at its dropoff stop.
+      Every stop has a row every month, with zeros when unused, so the least used stops are visible.
+      Stops are ranked by passengers within each month.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [stop_id, month_ride]
+    columns:
+      - name: stop_id
+        description: Stop.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_stops')
+                field: stop_id
+      - name: stop_name
+        description: Name of the stop.
+      - name: stop_zone
+        description: Zone of the stop.
+      - name: zone_type
+        description: Type of zone (residential or business hub).
+      - name: latitude
+        description: Latitude, for maps.
+      - name: longitude
+        description: Longitude, for maps.
+      - name: month_ride
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: count_boardings
+        description: Completed rides picked up at this stop. Additive.
+        data_tests:
+          - not_null
+      - name: count_alightings
+        description: Completed rides dropped off at this stop. Additive.
+        data_tests:
+          - not_null
+      - name: count_passengers
+        description: count_boardings + count_alightings. Additive.
+        data_tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "= count_boardings + count_alightings"
+      - name: count_b2b_passengers
+        description: Boardings + alightings by B2B riders. Additive.
+      - name: count_b2c_passengers
+        description: Boardings + alightings by B2C riders. Additive.
+      - name: count_users
+        description: Distinct riders who boarded or alighted here. Not additive across months.
+      - name: count_buslines
+        description: Distinct buslines that used the stop that month.
+      - name: share_of_network_passengers
+        description: count_passengers / all passengers of the network that month.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: stop_rank
+        description: 1 = busiest stop of the month (ties share a rank).
+        data_tests:
+          - not_null
