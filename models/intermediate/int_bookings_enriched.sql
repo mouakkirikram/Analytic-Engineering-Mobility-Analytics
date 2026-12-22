@@ -32,6 +32,7 @@ select
     -- Bookings informations
     date_trunc('week', b.scheduled_pickup_at) as week_ride, -- Monday's date of the week
     date_trunc('month', b.scheduled_pickup_at) as month_ride, -- 01 of the month
+    case when dayofweek(b.scheduled_pickup_at) in (0, 6) then 'weekend' else 'weekday' end as day_type, -- DuckDB: 0 = Sunday, 6 = Saturday
     b.booking_id,
     b.booked_from,
     b.booked_at,

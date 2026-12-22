@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_stops_monthly.csv') }}
-
 -- One row per stop and month: how many passengers boarded and alighted there.
 -- Every stop appears every month (0 when unused), so the least used stops show up.
 -- Completed rides only. A ride counts as a boarding at its pickup stop and an alighting at its dropoff stop, both in the month of the actual pickup.
@@ -12,7 +10,7 @@ with completed_rides as (
         customer_type,
         pickup_stop_id,
         dropoff_stop_id,
-        month_ride
+        cast(month_ride as date) as month_ride
     from {{ ref('int_bookings_enriched') }}
     where
         booking_status = 'completed'

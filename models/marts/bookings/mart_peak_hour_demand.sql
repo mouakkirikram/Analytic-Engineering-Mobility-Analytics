@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_peak_hour_demand.csv') }}
-
 with completed_rides as (
 
     select

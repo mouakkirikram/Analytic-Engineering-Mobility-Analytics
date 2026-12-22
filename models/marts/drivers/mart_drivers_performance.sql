@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_drivers_performance.csv') }}
-
 -- One row per driver (every driver, active or not): profile and totals over the whole period,
 -- built on mart_drivers_monthly so both marts always agree.
 -- Drivers are ranked on rating and punctuality among drivers with at least 10 trips.

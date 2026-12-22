@@ -4,7 +4,7 @@ models:
   - name: mart_stop_pairs_monthly
     description: >
       Origin -> destination flows. One row per month, busline, pickup stop and dropoff stop, from completed rides 
-      (month of the actual pickup). Pairs with no ride have no row.
+      (month of the scheduled pickup). Pairs with no ride have no row.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

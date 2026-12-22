@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_revenue_busline_monthly.csv') }}
-
 -- Revenue per busline and month, with unit economics (per booking, per trip, per km) and month-over-month growth
 -- Built on mart_revenue_daily, so the revenue rule (paid or invoiced bookings only) is defined in a single place.
 

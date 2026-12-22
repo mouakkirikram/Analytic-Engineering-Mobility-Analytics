@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_drivers_monthly.csv') }}
-
 -- One row per driver and month: activity, punctuality, fill rate and rider ratings.
 
 with trips as (

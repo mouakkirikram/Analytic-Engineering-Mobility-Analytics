@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_stop_pairs_monthly.csv') }}
-
 -- Origin -> destination flows: one row per pickup stop, dropoff stop, busline and month.
 -- Completed rides only, month of the actual pickup. Pairs with no ride have no row.
 
@@ -17,7 +15,7 @@ with completed_rides as (
         dropoff_zone,
         ride_duration_min,
         paid_amount,
-        month_ride
+        cast(month_ride as date) as month_ride
     from {{ ref('int_bookings_enriched') }}
     where
         booking_status = 'completed'

@@ -1,7 +1,5 @@
-{{ config(materialized='external', location='data/data_output/mart_users_kpis_weekly.csv') }}
-
--- Weekly active riders by segment, split between new and returning riders.
--- A rider is a user with at least one completed ride in the week.
+-- Monthly active riders by segment, split between new and returning riders.
+-- A rider is a user with at least one completed ride in the month.
 
 with rides as (
     select
@@ -9,8 +7,8 @@ with rides as (
         bookings.booking_id,
         bookings.paid_amount,
         bookings.customer_type,
-        bookings.week_ride,
-        user_stats.week_first_ride
+        bookings.month_ride,
+        user_stats.month_first_ride
     from {{ ref('int_bookings_enriched') }} as bookings
     left join {{ ref('int_users_enriched') }} as user_stats
         on bookings.user_id = user_stats.user_id
@@ -20,9 +18,9 @@ with rides as (
 )
 
 select
-    cast(week_ride as date) as week_ride,
+    cast(month_ride as date) as month_ride,
     customer_type,
-    case when week_first_ride = week_ride then 'new' else 'returning' end as rider_type,
+    case when month_first_ride = month_ride then 'new' else 'returning' end as rider_type,
     count(distinct user_id) as count_riders,
     count(distinct booking_id) as count_completed_rides,
     sum(paid_amount) as total_paid_amount,

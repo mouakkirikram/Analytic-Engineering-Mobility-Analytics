@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_busline_monthly_performance.csv') }}
-
 with bookings as (
 
     select
@@ -7,10 +5,7 @@ with bookings as (
         busline_name,
         month_ride,
         cast(scheduled_pickup_at as date) as ride_date,
-        case
-            when dayofweek(scheduled_pickup_at) in (0, 6) then 'weekend'
-            else 'weekday'
-        end as day_type,
+        day_type,
         booking_id,
         driver_rating,
         service_rating,
@@ -30,10 +25,7 @@ trips as (
         seats_capacity,
         cast(scheduled_departure as date) as ride_date,
         date_trunc('month', scheduled_departure) as month_ride,
-        case
-            when dayofweek(scheduled_departure) in (0, 6) then 'weekend'
-            else 'weekday'
-        end as day_type,
+        day_type,
         -- on time = departed at most 3 minutes after scheduled departure
         -- (early departures count as on time)
         date_diff('second', scheduled_departure, actual_departure) <= 180

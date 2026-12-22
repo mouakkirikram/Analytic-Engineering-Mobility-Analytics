@@ -1,11 +1,6 @@
-{{ config(materialized='external', location='data/data_output/mart_bookings_kpis_daily.csv') }}
-
 select
     cast(scheduled_pickup_at as date) as date_ride,
-    case
-        when dayofweek(scheduled_pickup_at) in (0, 6) then 'weekend'
-        else 'weekday'
-    end as day_type,
+    day_type,
     busline_id,
     busline_name,
     customer_type,

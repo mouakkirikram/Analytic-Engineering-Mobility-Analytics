@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_users_retention_monthly.csv') }}
-
 -- Monthly retention by cohort: for riders whose first completed ride was in month M,
 -- how many rode again in month M + 1, M + 2, ...
 -- months_since_first_ride = 0 is the cohort month itself (retention_rate = 1).

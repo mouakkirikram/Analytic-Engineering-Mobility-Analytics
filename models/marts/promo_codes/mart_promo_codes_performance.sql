@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_promo_codes_performance.csv') }}
-
 -- One row per promo code (every code, used or not), over the whole period.
 -- A "use" is a booking with the code, whatever its status. Money columns only
 -- count billed bookings (payment_status paid or invoiced), as in the revenue marts.

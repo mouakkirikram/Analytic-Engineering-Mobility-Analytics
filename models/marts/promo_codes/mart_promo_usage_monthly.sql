@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_promo_usage_monthly.csv') }}
-
 -- How much promo codes weigh each month, per customer type.
 -- One row per month (of the scheduled pickup) and customer type.
 -- Booking counts include every status; money columns only billed bookings

@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_new_users_activation_monthly.csv') }}
-
 -- Activation of new riders, by the month of their first completed ride (cohort) and segment.
 -- active  = at least 1 ride in the window, engaged = at least 5 rides in the window.
 -- The 7 / 30 day windows start the day after the first ride.

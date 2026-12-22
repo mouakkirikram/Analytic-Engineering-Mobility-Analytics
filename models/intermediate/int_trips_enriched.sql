@@ -4,6 +4,7 @@ select
     t.trip_id,
     t.direction as trip_direction,
     t.scheduled_departure,
+    case when dayofweek(t.scheduled_departure) in (0, 6) then 'weekend' else 'weekday' end as day_type,
     t.actual_departure,
     t.actual_arrival,
     t.seats_capacity,

@@ -1,5 +1,3 @@
-{{ config(materialized='external', location='data/data_output/mart_revenue_daily.csv') }}
-
 -- Money per day (scheduled pickup date), busline, customer type and payment mode.
 --
 -- Revenue rule: a booking brings revenue when its payment_status is paid or invoiced.
@@ -13,6 +11,7 @@
 with bookings as (
     select
         cast(scheduled_pickup_at as date) as date_ride,
+        day_type,
         busline_id,
         busline_name,
         customer_type,
@@ -31,7 +30,7 @@ with bookings as (
 
 select
     date_ride,
-    case when dayofweek(date_ride) in (0, 6) then 'weekend' else 'weekday' end as day_type,
+    day_type,
     busline_id,
     busline_name,
     customer_type,
