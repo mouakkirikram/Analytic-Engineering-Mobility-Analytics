@@ -1,6 +1,6 @@
 -- One row per stop and month: how many passengers boarded and alighted there.
 -- Every stop appears every month (0 when unused), so the least used stops show up.
--- Completed rides only. A ride counts as a boarding at its pickup stop and an alighting at its dropoff stop, both in the month of the actual pickup.
+-- Completed rides only. A ride counts as a boarding at its pickup stop and an alighting at its dropoff stop, both in the month of the scheduled pickup.
 
 with completed_rides as (
     select
