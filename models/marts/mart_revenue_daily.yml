@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: mart_revenue_daily
+    description: >
+      Money per day (scheduled pickup date), busline, customer type and payment mode.
+      Revenue rule: only bookings with payment_status paid or invoiced bring revenue.
+      net_revenue = paid_amount - vat_amount (VAT excluded).
+      Refunds and uncharged bookings are shown in separate columns.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [date_ride, busline_id, customer_type, payment_mode]
+    columns:
+      - name: date_ride
+        description: Scheduled pickup date.
+        data_tests: [not_null]
+      - name: day_type
+        description: weekday or weekend (Saturday and Sunday).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [weekday, weekend]
+      - name: busline_id
+        description: Busline.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_buslines')
+                field: busline_id
+      - name: busline_name
+        description: Name of the busline.
+      - name: customer_type
+        description: B2B or B2C
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [B2B, B2C]
+      - name: payment_mode
+        description: How the booking is paid.
+        data_tests: [not_null]
+      - name: count_bookings
+        description: All bookings, any status. Additive.
+      - name: count_billed_bookings
+        description: Bookings paid or invoiced. Additive.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= count_bookings"
+      - name: count_billed_promo_bookings
+        description: Billed bookings that used a promo code. Additive.
+      - name: count_refunded_bookings
+        description: Bookings refunded. Additive.
+      - name: gross_amount
+        description: Initial price of billed bookings, before discount, VAT excluded. Additive.
+        data_tests: [not_null]
+      - name: discount_amount
+        description: Discounts on billed bookings (promo codes and contract discounts). Additive.
+      - name: net_revenue
+        description: paid_amount - vat_amount of billed bookings, the operator's revenue VAT excluded. Additive.
+        data_tests: [not_null]
+      - name: vat_amount
+        description: VAT (20%) of billed bookings. Additive.
+      - name: paid_amount
+        description: Amount paid VAT included on billed bookings. Additive.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: ">= net_revenue"
+      - name: refunded_amount
+        description: Amount refunded (paid_amount of refunded bookings). Additive.
+      - name: not_charged_gross_amount
+        description: Initial price of bookings that were not charged (lost revenue). Additive.
+      - name: avg_net_revenue_per_booking
+        description: net_revenue / count_billed_bookings. Not additive.
