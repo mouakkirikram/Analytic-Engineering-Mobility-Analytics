@@ -11,7 +11,7 @@ with bookings as (
         user_id,
         discount_code,
         has_promo,
-        coalesce(customer_type, 'UNKNOWN') as customer_type,
+        customer_type,
         cast(month_ride as date) as month_ride,
         payment_status in ('paid', 'invoiced') as is_billed,
         initial_price,
