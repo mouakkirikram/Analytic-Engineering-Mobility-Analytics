@@ -1,5 +1,5 @@
 -- Origin -> destination flows: one row per pickup stop, dropoff stop, busline and month.
--- Completed rides only, month of the actual pickup. Pairs with no ride have no row.
+-- Completed rides only, month of the scheduled pickup. Pairs with no ride have no row.
 
 with completed_rides as (
     select
