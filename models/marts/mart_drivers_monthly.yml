@@ -73,6 +73,8 @@ models:
         description: Cancelled bookings. Additive.
       - name: count_ratings
         description: Bookings with a driver rating. Additive.
+      - name: sum_driver_rating
+        description: Sum of all driver ratings of the month. Additive; divide by count_ratings for the average.
       - name: avg_driver_rating
         description: Average driver rating given by riders. Not additive.
         data_tests:
@@ -81,6 +83,6 @@ models:
                 min_value: 1
                 max_value: 5
       - name: avg_service_rating
-        description: Average service rating given by riders. Not additive.
+        description: Average service rating given by riders. Not additive.    
       - name: avg_pickup_delay_min
         description: Average minutes between scheduled and actual pickup of completed rides.
