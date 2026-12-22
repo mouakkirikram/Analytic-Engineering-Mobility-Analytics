@@ -1,8 +1,6 @@
 {{ config(materialized='external', location='data/data_output/mart_drivers_monthly.csv') }}
 
 -- One row per driver and month: activity, punctuality, fill rate and rider ratings.
--- Trip metrics come from int_trips_enriched (month of scheduled departure), booking metrics from int_bookings_enriched (month of scheduled pickup), 
--- joined with a full outer join so a driver shows up if they had trips or bookings.
 
 with trips as (
     select
