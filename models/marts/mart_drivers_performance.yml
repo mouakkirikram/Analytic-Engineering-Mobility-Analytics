@@ -1,0 +1,82 @@
+version: 2
+
+models:
+  - name: mart_drivers_performance
+    description: >
+      One row per driver (all drivers, active or not): profile, vehicle and totals over the whole period,
+      aggregated from mart_drivers_monthly. Drivers with at least 10 trips are ranked on rating and punctuality.
+    columns:
+      - name: driver_id
+        description: Driver (primary key).
+        data_tests: [unique, not_null]
+      - name: driver_name
+        description: First and last name.
+      - name: employment_type
+        description: employee or partner_operator.
+      - name: licence_category
+        description: Driving licence category.
+      - name: years_of_experience
+        description: Years of driving experience declared.
+      - name: hire_date
+        description: Hire date.
+      - name: termination_date
+        description: End of contract, null when still employed.
+      - name: driver_status
+        description: active or inactive.
+      - name: tenure_days
+        description: Days between hire date and termination date (or today).
+      - name: home_busline_id
+        description: Home busline.
+      - name: home_busline_name
+        description: Name of the home busline.
+      - name: vehicle_id
+        description: Vehicle assigned to the driver.
+      - name: vehicle_make
+        description: Make of the vehicle.
+      - name: vehicle_model
+        description: Model of the vehicle.
+      - name: vehicle_seats
+        description: Seats of the vehicle.
+      - name: vehicle_fuel_type
+        description: Fuel type of the vehicle.
+      - name: first_active_month
+        description: First month with trips or bookings.
+      - name: last_active_month
+        description: Last month with trips or bookings.
+      - name: count_active_months
+        description: Months with at least one trip.
+      - name: count_trips
+        description: Trips driven.
+        data_tests: [not_null]
+      - name: count_working_days
+        description: Days with at least one trip.
+      - name: count_completed_rides
+        description: Completed bookings on the driver's trips.
+      - name: count_no_shows
+        description: No-show bookings.
+      - name: count_ratings
+        description: Bookings with a driver rating.
+      - name: on_time_rate
+        description: Share of trips that left at most 3 minutes after schedule.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: home_line_trip_share
+        description: Share of trips driven on the home busline.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: fill_rate
+        description: Seats booked / seat capacity over all the driver's trips.
+      - name: avg_trips_per_working_day
+        description: count_trips / count_working_days.
+      - name: avg_driver_rating
+        description: Average of all the driver's ratings (sum of ratings / number of ratings).
+      - name: rating_rank
+        description: 1 = best rated driver, among drivers with at least 10 trips (null otherwise).
+      - name: on_time_rank
+        description: 1 = most punctual driver, among drivers with at least 10 trips (null otherwise).
