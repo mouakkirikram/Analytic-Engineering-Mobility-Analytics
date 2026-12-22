@@ -51,6 +51,7 @@ monthly_bookings as (
         count(distinct booking_id) filter (where booking_status = 'no_show') as count_no_shows,
         count(distinct booking_id) filter (where booking_status = 'cancelled') as count_cancelled_bookings,
         count(driver_rating) as count_ratings,
+        sum(driver_rating) as sum_driver_rating,
         avg(driver_rating) as avg_driver_rating,
         avg(service_rating) as avg_service_rating,
         avg(pickup_delay_min) filter (where booking_status = 'completed') as avg_pickup_delay_min
@@ -81,6 +82,7 @@ combined as (
         coalesce(b.count_no_shows, 0) as count_no_shows,
         coalesce(b.count_cancelled_bookings, 0) as count_cancelled_bookings,
         coalesce(b.count_ratings, 0) as count_ratings,
+        coalesce(b.sum_driver_rating, 0) as sum_driver_rating,
         round(b.avg_driver_rating, 2) as avg_driver_rating,
         round(b.avg_service_rating, 2) as avg_service_rating,
         round(b.avg_pickup_delay_min, 1) as avg_pickup_delay_min
