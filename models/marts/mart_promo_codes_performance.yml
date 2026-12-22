@@ -1,0 +1,83 @@
+version: 2
+
+models:
+  - name: mart_promo_codes_performance
+    description: >
+      One row per promo code (every code in stg_promo_codes, used or not), over the whole period.
+      A use is a booking with the code, whatever its status.
+      Money columns only count billed bookings (payment_status paid or invoiced).
+    columns:
+      - name: discount_code
+        description: Promo code (primary key).
+        data_tests: [unique, not_null]
+      - name: campaign
+        description: Marketing campaign of the code.
+      - name: discount_type
+        description: fixed_amount or percentage.
+      - name: discount_value
+        description: Amount (MAD) or percentage of the discount.
+      - name: target_audience
+        description: Who the code is meant for.
+      - name: valid_from
+        description: First day the code is valid.
+      - name: valid_to
+        description: Last day the code is valid.
+      - name: validity_days
+        description: Number of days the code is valid.
+      - name: max_uses_per_user
+        description: Maximum uses allowed per user.
+      - name: count_uses
+        description: Bookings with the code, any status.
+        data_tests: [not_null]
+      - name: count_completed_uses
+        description: Completed bookings with the code.
+      - name: count_cancelled_uses
+        description: Cancelled bookings with the code.
+      - name: count_uses_outside_validity
+        description: Uses booked outside the valid_from / valid_to window (a data quality or fraud signal).
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= count_uses"
+      - name: count_users
+        description: Distinct users who used the code.
+      - name: count_b2c_users
+        description: Distinct B2C users who used the code.
+      - name: count_b2b_users
+        description: Distinct B2B users who used the code.
+      - name: count_users_over_max_uses
+        description: Users who used the code more than max_uses_per_user times.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= count_users"
+      - name: first_used_at
+        description: First booking time with the code.
+      - name: last_used_at
+        description: Last booking time with the code.
+      - name: total_gross_amount
+        description: Sum of initial prices of billed bookings with the code (before discount, VAT excluded).
+      - name: total_discount_amount
+        description: Sum of discounts granted on billed bookings. The cost of the code.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: total_paid_amount
+        description: Sum paid on billed bookings with the code, VAT included.
+      - name: discount_rate
+        description: total_discount_amount / total_gross_amount.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: avg_uses_per_user
+        description: count_uses / count_users.
+      - name: completion_rate
+        description: count_completed_uses / count_uses.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
