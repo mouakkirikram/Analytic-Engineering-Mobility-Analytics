@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: mart_promo_usage_monthly
+    description: >
+      How much promo codes weigh each month. One row per month (scheduled pickup) and customer type.
+      Booking counts include every status; money columns only billed bookings (payment_status paid or invoiced).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [month_ride, customer_type]
+    columns:
+      - name: month_ride
+        description: First day of the month.
+        data_tests: [not_null]
+      - name: customer_type
+        description: B2B or B2C.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [B2B, B2C]
+      - name: count_bookings
+        description: All bookings, any status. Additive.
+        data_tests: [not_null]
+      - name: count_promo_bookings
+        description: Bookings with a promo code. Additive.
+        data_tests:
+          - dbt_utils.expression_is_true:
+              arguments:
+                expression: "<= count_bookings"
+      - name: count_promo_users
+        description: Distinct users who used a promo code. Not additive.
+      - name: count_codes_used
+        description: Distinct promo codes used. Not additive.
+      - name: total_gross_amount
+        description: Initial price of all billed bookings, VAT excluded. Additive.
+      - name: total_discount_amount
+        description: Discounts granted by promo codes on billed bookings. Additive.
+      - name: promo_booking_rate
+        description: count_promo_bookings / count_bookings.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: discount_rate
+        description: total_discount_amount / total_gross_amount (share of gross revenue given away).
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: avg_discount_per_promo_booking
+        description: total_discount_amount / billed bookings with a promo.
