@@ -3,7 +3,7 @@ version: 2
 models:
   - name: mart_stops_monthly
     description: >
-      One row per stop and month (month of the scheduled pickup)
+      One row per stop and month (month of the scheduled pickup).
       Completed rides only: each ride is a boarding at its pickup stop and an alighting at its dropoff stop.
       Every stop has a row every month, with zeros when unused, so the least used stops are visible.
       Stops are ranked by passengers within each month.
