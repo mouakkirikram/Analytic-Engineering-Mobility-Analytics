@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: mart_revenue_busline_monthly
+    description: >
+      Revenue per busline and month, with unit economics (per booking, per trip, per km),
+      share of the network and month-over-month growth. Aggregated from mart_revenue_daily,
+      so it uses the same revenue rule; trips come from int_trips_enriched.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [busline_id, month_ride]
+    columns:
+      - name: busline_id
+        description: Busline.
+      - name: busline_name
+        description: Name of the busline.
+      - name: month_ride
+        description: First day of the month.
+        data_tests: [not_null]
+      - name: count_billed_bookings
+        description: Paid or invoiced bookings. Additive.
+      - name: count_trips
+        description: Trips run on the line that month. Additive.
+      - name: gross_amount
+        description: Revenue before discount, VAT excluded. Additive.
+      - name: discount_amount
+        description: Discounts granted. Additive.
+      - name: net_revenue
+        description: Revenue after discount, VAT excluded. Additive.
+        data_tests: [not_null]
+      - name: b2b_net_revenue
+        description: Net revenue from B2B riders. Additive.
+      - name: b2c_net_revenue
+        description: Net revenue from B2C riders. Additive.
+      - name: vat_amount
+        description: VAT collected. Additive.
+      - name: paid_amount
+        description: Amount paid VAT included. Additive.
+      - name: refunded_amount
+        description: Amount refunded. Additive.
+      - name: discount_rate
+        description: discount_amount / gross_amount.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: net_revenue_per_booking
+        description: net_revenue / count_billed_bookings.
+      - name: net_revenue_per_trip
+        description: net_revenue / count_trips.
+      - name: net_revenue_per_km
+        description: net_revenue / kilometres driven (trips x line distance).
+      - name: share_of_network_revenue
+        description: Share of the month's network net revenue.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: previous_month_net_revenue
+        description: Net revenue of the line's previous month with revenue.
+      - name: net_revenue_growth_mom
+        description: net_revenue / previous_month_net_revenue - 1.
+      - name: revenue_rank
+        description: 1 = line with the most net revenue that month.
+        data_tests: [not_null]
