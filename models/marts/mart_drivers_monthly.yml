@@ -1,0 +1,86 @@
+version: 2
+
+models:
+  - name: mart_drivers_monthly
+    description: >
+      One row per driver and month. Trip metrics (punctuality, fill rate) come from int_trips_enriched by month of scheduled departure;
+      ride and rating metrics come from int_bookings_enriched by month of scheduled pickup.
+      Full outer join, so a driver appears in a month when they had trips or bookings.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [driver_id, month_ride]
+    columns:
+      - name: driver_id
+        description: Driver.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_drivers')
+                field: driver_id
+      - name: driver_name
+        description: First and last name of the driver.
+      - name: employment_type
+        description: employee or partner_operator.
+      - name: home_busline_id
+        description: Busline the driver is attached to.
+      - name: driver_status
+        description: active or inactive (today, not at the time of the month).
+      - name: month_ride
+        description: First day of the month.
+        data_tests:
+          - not_null
+      - name: count_trips
+        description: Trips driven. Additive.
+        data_tests:
+          - not_null
+      - name: count_on_time_trips
+        description: Trips that left at most 3 minutes after schedule. Additive.
+      - name: count_home_line_trips
+        description: Trips driven on the driver's home busline. Additive.
+      - name: count_buslines
+        description: Distinct buslines driven that month.
+      - name: count_working_days
+        description: Days with at least one trip. Additive.
+      - name: total_seats_booked
+        description: Seats booked on the driver's trips. Additive.
+      - name: total_seats_capacity
+        description: Seat capacity of the driver's trips. Additive.
+      - name: fill_rate
+        description: total_seats_booked / total_seats_capacity. Above 1 means overbooking.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+              config:
+                severity: warn
+      - name: on_time_rate
+        description: count_on_time_trips / count_trips.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: avg_departure_delay_min
+        description: Average minutes between scheduled and actual departure (negative = early).
+      - name: count_completed_rides
+        description: Completed bookings on the driver's trips. Additive.
+      - name: count_no_shows
+        description: No-show bookings. Additive.
+      - name: count_cancelled_bookings
+        description: Cancelled bookings. Additive.
+      - name: count_ratings
+        description: Bookings with a driver rating. Additive.
+      - name: avg_driver_rating
+        description: Average driver rating given by riders. Not additive.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+      - name: avg_service_rating
+        description: Average service rating given by riders. Not additive.
+      - name: avg_pickup_delay_min
+        description: Average minutes between scheduled and actual pickup of completed rides.
