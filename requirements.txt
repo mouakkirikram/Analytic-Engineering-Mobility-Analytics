@@ -1,2 +1,6 @@
 duckdb
 pandas
+dbt-core~=1.12.0
+dbt-duckdb~=1.12.0
+sqlfluff~=4.6
+sqlfluff-templater-dbt~=4.6
