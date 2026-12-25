@@ -6,6 +6,8 @@ st.title("My mobility dashboard")
 
 # 1. Load one mart
 bookings = pd.read_csv("data/data_output/mart_bookings_kpis_daily.csv", parse_dates=["date_ride"])
+revenue = pd.read_csv("data/data_output/mart_revenue_daily.csv", parse_dates=["date_ride"])
+buslines = pd.read_csv("data/data_output/mart_busline_monthly_performance.csv", parse_dates=["month_ride"])
 
 # Filters
 st.sidebar.header("Filters")
@@ -26,18 +28,31 @@ if bookings.empty:
     st.warning("No bookings for these filters.")
     st.stop()
 
-# 2. Look at it
-st.dataframe(bookings.head(20))
+# 2. Same filters on the other marts
+start, end = pd.Timestamp(period[0]), pd.Timestamp(period[1])
+
+revenue = revenue[revenue["date_ride"].between(start, end)]
+if customer_type != "All":
+    revenue = revenue[revenue["customer_type"] == customer_type]
+
+buslines = buslines[buslines["month_ride"].between(start.replace(day=1), end)]
 
 # 3. Calculate
 total_bookings = bookings["count_bookings"].sum()
-completed = bookings["count_completed_bookings"].sum()
-completion_rate = completed / total_bookings
+completion_rate = bookings["count_completed_bookings"].sum() / total_bookings
+cancellation_rate = bookings["count_cancelled_bookings"].sum() / total_bookings
+net_revenue = revenue["net_revenue"].sum()
+fill_rate = buslines["total_seats_booked"].sum() / buslines["total_seats_capacity"].sum()
 
 # 4. Show the KPIs
-left, right = st.columns(2)
-left.metric("Bookings", f"{total_bookings:,}")
-right.metric("Completion rate", f"{completion_rate:.1%}")
+col1, col2, col3 = st.columns(3)
+col1.metric("Bookings", f"{total_bookings:,}")
+col2.metric("Completion rate", f"{completion_rate:.1%}")
+col3.metric("Cancellation rate", f"{cancellation_rate:.1%}")
+
+col4, col5 = st.columns(2)
+col4.metric("Net revenue (MAD)", f"{net_revenue:,.0f}")
+col5.metric("Bus fill rate", f"{fill_rate:.1%}", help="All customer types, whole months")
 
 # 5. Chart: bookings per month
 bookings["month"] = bookings["date_ride"].dt.to_period("M").dt.to_timestamp()
@@ -53,4 +68,12 @@ by_type = bookings.groupby(["month", "customer_type"], as_index=False)["count_bo
 
 st.subheader("Bookings per month by customer type")
 fig = px.bar(by_type, x="month", y="count_bookings", color="customer_type")
+st.plotly_chart(fig)
+
+# 7. Chart: net revenue per month
+revenue["month"] = revenue["date_ride"].dt.to_period("M").dt.to_timestamp()
+monthly_revenue = revenue.groupby("month", as_index=False)["net_revenue"].sum()
+
+st.subheader("Net revenue per month (MAD)")
+fig = px.bar(monthly_revenue, x="month", y="net_revenue")
 st.plotly_chart(fig)
