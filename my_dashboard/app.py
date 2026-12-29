@@ -9,6 +9,8 @@ bookings = pd.read_csv("data/data_output/mart_bookings_kpis_daily.csv", parse_da
 revenue = pd.read_csv("data/data_output/mart_revenue_daily.csv", parse_dates=["date_ride"])
 buslines = pd.read_csv("data/data_output/mart_busline_monthly_performance.csv", parse_dates=["month_ride"])
 stops = pd.read_csv("data/data_output/mart_stops_monthly.csv", parse_dates=["month_ride"])
+riders = pd.read_csv("data/data_output/mart_users_kpis_monthly.csv", parse_dates=["month_ride"])
+retention = pd.read_csv("data/data_output/mart_users_retention_monthly.csv", parse_dates=["month_first_ride"])
 
 # Filters
 st.sidebar.header("Filters")
@@ -47,6 +49,12 @@ if customer_type != "All":
 buslines = buslines[buslines["month_ride"].between(start.replace(day=1), end)]
 
 stops = stops[stops["month_ride"].between(start.replace(day=1), end)]
+
+riders = riders[riders["month_ride"].between(start.replace(day=1), end)]
+retention = retention[retention["month_first_ride"].between(start.replace(day=1), end)]
+if customer_type != "All":
+    riders = riders[riders["customer_type"] == customer_type]
+    retention = retention[retention["customer_type"] == customer_type]
 
 # 3. Calculate
 total_bookings = bookings["count_bookings"].sum()
@@ -119,5 +127,34 @@ fig = px.scatter_map(
     center={"lat": by_stop["latitude"].mean(), "lon": by_stop["longitude"].mean()},
     #map_style="open-street-map",
     map_style="carto-positron",
+)
+st.plotly_chart(fig)
+# 10. Riders: new and returning
+by_rider_type = riders.groupby(["month_ride", "rider_type"], as_index=False)["count_riders"].sum()
+
+st.subheader("New and returning riders per month")
+st.caption("All lines. A rider is a user with at least one completed ride in the month.")
+fig = px.bar(by_rider_type, x="month_ride", y="count_riders", color="rider_type")
+st.plotly_chart(fig)
+
+# 11. Retention: do new riders come back?
+cohorts = retention.groupby(["month_first_ride", "months_since_first_ride"], as_index=False)[
+    ["count_retained_riders", "count_cohort_riders"]
+].sum()
+cohorts["retention_rate"] = cohorts["count_retained_riders"] / cohorts["count_cohort_riders"]
+
+table = cohorts.pivot(index="month_first_ride", columns="months_since_first_ride", values="retention_rate")
+table.index = table.index.strftime("%b %Y")
+
+st.subheader("Retention by month of first ride")
+st.caption("All lines.")
+fig = px.imshow(
+    table,
+    text_auto=".0%",
+    aspect="auto",
+    zmin=0,
+    zmax=1,
+    color_continuous_scale="Blues",
+    labels={"x": "Months since first ride", "y": "First ride", "color": "Retention"},
 )
 st.plotly_chart(fig)
