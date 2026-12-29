@@ -8,9 +8,17 @@ st.title("My mobility dashboard")
 bookings = pd.read_csv("data/data_output/mart_bookings_kpis_daily.csv", parse_dates=["date_ride"])
 revenue = pd.read_csv("data/data_output/mart_revenue_daily.csv", parse_dates=["date_ride"])
 buslines = pd.read_csv("data/data_output/mart_busline_monthly_performance.csv", parse_dates=["month_ride"])
+stops = pd.read_csv("data/data_output/mart_stops_monthly.csv", parse_dates=["month_ride"])
 
 # Filters
 st.sidebar.header("Filters")
+
+line_names = ["All", *sorted(bookings["busline_name"].unique())]
+selected_line = st.sidebar.selectbox("Bus line", line_names)
+if selected_line != "All":
+    bookings = bookings[bookings["busline_name"] == selected_line]
+    revenue = revenue[revenue["busline_name"] == selected_line]
+    buslines = buslines[buslines["busline_name"] == selected_line]
 
 first_day = bookings["date_ride"].min().date()
 last_day = bookings["date_ride"].max().date()
@@ -28,6 +36,7 @@ if bookings.empty:
     st.warning("No bookings for these filters.")
     st.stop()
 
+
 # 2. Same filters on the other marts
 start, end = pd.Timestamp(period[0]), pd.Timestamp(period[1])
 
@@ -36,6 +45,8 @@ if customer_type != "All":
     revenue = revenue[revenue["customer_type"] == customer_type]
 
 buslines = buslines[buslines["month_ride"].between(start.replace(day=1), end)]
+
+stops = stops[stops["month_ride"].between(start.replace(day=1), end)]
 
 # 3. Calculate
 total_bookings = bookings["count_bookings"].sum()
@@ -76,4 +87,37 @@ monthly_revenue = revenue.groupby("month", as_index=False)["net_revenue"].sum()
 
 st.subheader("Net revenue per month (MAD)")
 fig = px.bar(monthly_revenue, x="month", y="net_revenue")
+st.plotly_chart(fig)
+
+# 8. Ranking: compare the bus lines
+if selected_line == "All":
+    by_line = revenue.groupby("busline_name", as_index=False)[["net_revenue", "count_billed_bookings"]].sum()
+    by_line["revenue_per_booking"] = by_line["net_revenue"] / by_line["count_billed_bookings"]
+
+    st.subheader("Net revenue by line (MAD)")
+    fig = px.bar(by_line.sort_values("net_revenue"), x="net_revenue", y="busline_name", orientation="h")
+    st.plotly_chart(fig)
+
+    st.subheader("Net revenue per booking by line (MAD)")
+    fig = px.bar(by_line.sort_values("revenue_per_booking"), x="revenue_per_booking", y="busline_name", orientation="h")
+    st.plotly_chart(fig)
+
+# 9. Map: passengers by stop
+by_stop = stops.groupby(["stop_name", "zone_type", "latitude", "longitude"], as_index=False)["count_passengers"].sum()
+
+st.subheader("Passengers by stop")
+st.caption("All lines and customer types, whole months. Each ride counts twice: at pickup and at dropoff.")
+fig = px.scatter_map(
+    by_stop,
+    lat="latitude",
+    lon="longitude",
+    size="count_passengers",
+    color="zone_type",
+    color_discrete_map={"residential": "orange", "business": "blue"},
+    hover_name="stop_name",
+    zoom=9,
+    center={"lat": by_stop["latitude"].mean(), "lon": by_stop["longitude"].mean()},
+    #map_style="open-street-map",
+    map_style="carto-positron",
+)
 st.plotly_chart(fig)
