@@ -7,7 +7,6 @@ An end-to-end analytics engineering project: from raw on-demand transport data t
 > **Note**: this project uses synthetic data that simulates a Casablanca on-demand shared-bus application (home/work rides). No real operator data is used.
 
 ## Contents
-- [Key findings](#key-findings)
 - [Business context](#business-context)
 - [Business questions](#business-questions)
 - [Dashboard](#dashboard)
@@ -36,44 +35,34 @@ An end-to-end analytics engineering project: from raw on-demand transport data t
 | **Management** | Overall network performance, trends, comparisons between user types, high level KPIs |
 | **Supply team** | Demand patterns, geographic concentration, changes over time, potential areas for future service planning |
 
-## 3. Business Questions
+## Business questions
+✅ answered in the dashboard · 🟡 partly answered · 🔜 planned
 
-### 3.1 Demand over time
-How does demand evolve across different time scales?
- 
-- Daily, weekly and monthly demand
-- Day of week
-- Hour of day 
-- Weekday vs weekend
-- Holidays  
+| Topic | Question | Status | Where |
+|---|---|---|---|
+| **Demand over time** | Daily, weekly and monthly demand | 🟡 Monthly only | Overview |
+| | Day of week, hour of day, weekday vs weekend | 🔜 | |
+| | Holidays | 🔜 Needs a holiday calendar | |
+| **Line performance** | Total bookings and demand trend per line | ✅ | Overview, with the bus line filter |
+| | Average daily demand, weekday vs weekend, share of network demand | 🔜 | |
+| **Stop performance** | Demand by stop | ✅ | Lines and stops |
+| | Busiest and least used stops | 🟡 On the map, not ranked | Lines and stops |
+| | Changes over time by stop | 🟡 With the period filter | Lines and stops |
+| | Demand by line and stop | 🔜 | |
+| **B2C vs B2B** | Share of demand and trend by customer type | ✅ | Overview |
+| | Bookings per user, weekday/weekend and peak-hour profiles | 🔜 | |
+| **Network utilization** | Bus fill rate, overall and by line | ✅ | Overview, with the bus line filter |
+| | Busiest and quietest periods | 🟡 By month | Overview |
+| | Fill rate by hour and by day of week | 🔜 Needs a new mart | |
+| | Bookings per driver | 🔜 | |
+| **Revenue** | Net revenue per month, overall and by line | ✅ | Overview, with the bus line filter |
+| | Lines that earn the most, in total and per booking | ✅ | Lines and stops |
+| | Cost and use of promo codes | 🔜 | |
+| **Rider retention** | New and returning riders per month | ✅ | Riders |
+| | Share of new riders who come back in the following months | ✅ | Riders |
+| | New riders who ride again within 7 and 30 days | 🔜 | |
 
-### 3.2 Line performance
-Which lines generate the most demand? For each line:
-- Total bookings / passengers
-- Average daily demand
-- Demand trend over time
-- Weekday vs weekend demand
-- Share of total network demand
-### 3.3 Stop performance
-Where is passenger activity concentrated?
-- Busiest and least used stops
-- Demand by stop
-- Demand by line and stop
-- Temporal patterns by stop
-### 3.4 B2C vs B2B
-How does usage differ between the two user types?
-- Share of total network demand by user type
-- Average bookings per user, by user type
-- Weekday/weekend and peak-hour profiles by user type
-- Demand trend over time, by user type
-### 3.5 Network utilization
-How well is the network used, and how full are the buses?
-- Bus fill rate (booked seats / available seats), overall and by line
-- Fill rate by hour of day, day of week and weekday vs weekend
-- Bookings per line and per driver
-- Busiest periods vs periods of low usage
-
-## 5. Architecture
+## Architecture
 <img width="772" height="1144" alt="image" src="https://github.com/user-attachments/assets/44290631-795b-408f-bbf4-9e619f5c78c0" />
 
 ## Data model
