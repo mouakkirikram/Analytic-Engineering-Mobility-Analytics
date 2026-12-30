@@ -3,7 +3,7 @@
 An end-to-end analytics engineering project: from raw on-demand transport data to tested dbt models and a dashboard, built to answer real operational questions about a Casablanca mobility on-demand network.
 > **Note**: this project uses synthetic data that simulates a Casablanca on-demand shared-bus application (home/work rides). No real operator data is used.
 
-## 1.Business Context
+## 1. Business Context
 |||
 |---|---|
 | **Project**| Mobility On Demand Analytics |
@@ -64,7 +64,7 @@ How well is the network used, and how full are the buses?
 
 ## 6. Data Model
 ### 6.1 Source data
-**Entity relationship Diagramm :** Source system tables as delivered, before any dbt transformation
+**Entity relationship Diagram :** Source system tables as delivered, before any dbt transformation
 
 ```mermaid
 erDiagram
@@ -225,7 +225,7 @@ erDiagram
 | ***stops*** | One physical stop (2 per residential zone, 2 per business hub) | `Stop ID` |
 | ***promo_codes*** | One discount code | `Discount Code` |
 
-### 6.3 Analytics model star schema (fct / dim) once I'll have it
+### 6.3 dbt models
 ## 7. KPIs
 ## 8. How to Run
 
