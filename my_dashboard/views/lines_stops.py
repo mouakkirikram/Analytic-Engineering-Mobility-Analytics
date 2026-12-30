@@ -35,7 +35,7 @@ fig = px.scatter_map(
     hover_name="stop_name",
     zoom=9,
     center={"lat": by_stop["latitude"].mean(), "lon": by_stop["longitude"].mean()},
-    map_style="open-street-map",
-    #map_style="carto-positron",
+    #map_style="open-street-map",
+    map_style="carto-positron",
 )
 st.plotly_chart(fig)
