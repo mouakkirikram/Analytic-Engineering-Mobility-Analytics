@@ -1,0 +1,11 @@
+# Example dbt connection. dbt reads profiles.yml, which is not in git:
+#     cp profiles.example.yml profiles.yml
+mobility_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'data/warehouse.duckdb') }}"
+      # Folder where the marts are written as CSV files
+      external_root: data/data_output
+      threads: 4

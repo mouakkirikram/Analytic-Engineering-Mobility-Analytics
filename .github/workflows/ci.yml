@@ -1,0 +1,50 @@
+name: CI
+
+# When it runs: on every pull request, and on every push to main
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  DUCKDB_PATH: data/sample.duckdb
+
+jobs:
+  dbt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Install Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dbt, DuckDB and sqlfluff
+        run: pip install -r requirements.txt
+
+      - name: Prepare dbt (connection, output folder, packages)
+        run: |
+          cp profiles.example.yml profiles.yml
+          mkdir -p data/data_output
+          dbt deps
+
+      # First check: if the SQL style is wrong, CI stops here and dbt does not run
+      - name: Check the SQL style
+        run: sqlfluff lint models
+
+      # The real data is not in git, so CI works on a small fake dataset
+      - name: Generate the sample data
+        run: python scripts/generate_sample_data.py
+
+      - name: Load the sample data into DuckDB
+        run: python scripts/data_ingestion.py --raw-dir data/sample --db "$DUCKDB_PATH"
+
+      - name: Build all models and run all tests
+        run: dbt build
