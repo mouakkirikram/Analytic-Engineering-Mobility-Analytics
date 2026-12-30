@@ -4,3 +4,5 @@ dbt-core~=1.12.0
 dbt-duckdb~=1.12.0
 sqlfluff~=4.6
 sqlfluff-templater-dbt~=4.6
+streamlit>=1.50
+plotly>=6.1

@@ -228,3 +228,15 @@ erDiagram
 ### 6.3 Analytics model star schema (fct / dim) once I'll have it
 ## 7. KPIs
 ## 8. How to Run
+
+## Dashboard
+Built with Streamlit on top of the dbt marts.
+
+### Overview
+![Overview page](docs/images/overview.png)
+
+### Lines and stops
+![Lines and stops page](docs/images/lines_stops.png)
+
+### Riders
+![Riders page](docs/images/riders.png)

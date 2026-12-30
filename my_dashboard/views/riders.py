@@ -11,7 +11,8 @@ by_rider_type = riders.groupby(["month_ride", "rider_type"], as_index=False)["co
 
 st.subheader("New and returning riders per month")
 st.caption("All lines. A rider is a user with at least one completed ride in the month.")
-fig = px.bar(by_rider_type, x="month_ride", y="count_riders", color="rider_type")
+fig = px.bar(by_rider_type, x="month_ride", y="count_riders", color="rider_type",
+             labels={"month_ride": "", "count_riders": "Riders", "rider_type": "Rider type"})
 st.plotly_chart(fig)
 
 # Retention: do new riders come back?
