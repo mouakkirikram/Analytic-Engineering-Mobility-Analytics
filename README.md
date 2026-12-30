@@ -1,6 +1,6 @@
-# Analytic Engineering : Mobility On Demand Data Analytics
+# Analytics Engineering: Mobility On Demand
 
-An end-to-end analytics engineering project: from raw on-demand transport data to tested dbt models and a dashboard, built to answer real operational questions about a Casablanca mobility on-demand network.
+An end-to-end analytics engineering project: from raw on-demand transport data to tested dbt models and a dashboard, built to answer real operational questions about a Casablanca on-demand mobility network.
 
 **Stack:** Python · DuckDB · dbt · SQLFluff · GitHub Actions · Streamlit · Plotly
 
@@ -9,9 +9,9 @@ An end-to-end analytics engineering project: from raw on-demand transport data t
 ## Contents
 - [Business context](#business-context)
 - [Business questions](#business-questions)
-- [Dashboard](#dashboard)
 - [Architecture](#architecture)
 - [Data model](#data-model)
+- [Dashboard](#dashboard)
 - [KPIs](#kpis)
 - [How to run](#how-to-run)
 - [Limits and next steps](#limits-and-next-steps)
@@ -63,7 +63,7 @@ An end-to-end analytics engineering project: from raw on-demand transport data t
 | | New riders who ride again within 7 and 30 days | 🔜 | |
 
 ## Architecture
-<img width="772" height="1144" alt="image" src="https://github.com/user-attachments/assets/44290631-795b-408f-bbf4-9e619f5c78c0" />
+<img width="772" height="1144" alt="Project architecture" src="https://github.com/user-attachments/assets/44290631-795b-408f-bbf4-9e619f5c78c0" />
 
 ## Data model
 
@@ -257,6 +257,11 @@ I chose one mart per business need instead of a star schema, because each dashbo
 
 ## Dashboard
 Built with Streamlit on top of the dbt marts. The period, bus line and customer type filters stay the same from one page to the next. When a mart does not contain a filter's column, the page says so.
+
+### Overview
+How many bookings, how much revenue, and how full are the buses?
+
+![Overview page](docs/images/overview.png)
 
 ### Lines and stops
 Which lines earn the most, and where do passengers get on and off?
