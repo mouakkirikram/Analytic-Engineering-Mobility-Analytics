@@ -1,9 +1,23 @@
 # Analytic Engineering : Mobility On Demand Data Analytics
 
 An end-to-end analytics engineering project: from raw on-demand transport data to tested dbt models and a dashboard, built to answer real operational questions about a Casablanca mobility on-demand network.
+
+**Stack:** Python · DuckDB · dbt · SQLFluff · GitHub Actions · Streamlit · Plotly
+
 > **Note**: this project uses synthetic data that simulates a Casablanca on-demand shared-bus application (home/work rides). No real operator data is used.
 
-## 1. Business Context
+## Contents
+- [Key findings](#key-findings)
+- [Business context](#business-context)
+- [Business questions](#business-questions)
+- [Dashboard](#dashboard)
+- [Architecture](#architecture)
+- [Data model](#data-model)
+- [KPIs](#kpis)
+- [How to run](#how-to-run)
+- [Limits and next steps](#limits-and-next-steps)
+
+## Business context
 |||
 |---|---|
 | **Project**| Mobility On Demand Analytics |
@@ -13,8 +27,14 @@ An end-to-end analytics engineering project: from raw on-demand transport data t
 | **Users** | B2C and B2B |
 | **Objective** | Analyze ride demand and operational performance using synthetic booking data (Aug 2025 – Aug 2026) |
 
-## 2. Business Problem
-How is passenger demand distributed across Casablanca's on-demand bus network, over time, by line, by stop and by user type, and what does it tell us about network utilization and service performance?
+**Problem:** how is passenger demand distributed across Casablanca's on-demand bus network, over time, by line, by stop and by user type, and what does it tell us about network utilization and service performance?
+
+### Stakeholders
+| Stakeholder | What they want to know |
+|---|---|
+| **Operations team** | Which lines are busy? When do peaks occur? Which stops are heavily used? Where might operational attention be needed? |
+| **Management** | Overall network performance, trends, comparisons between user types, high level KPIs |
+| **Supply team** | Demand patterns, geographic concentration, changes over time, potential areas for future service planning |
 
 ## 3. Business Questions
 
@@ -52,19 +72,17 @@ How well is the network used, and how full are the buses?
 - Fill rate by hour of day, day of week and weekday vs weekend
 - Bookings per line and per driver
 - Busiest periods vs periods of low usage
-## 4. Stakeholders
-| Stakeholder | What they want to know |
-|---|---|
-| **Operations team** | Which lines are busy? When do peaks occur? Which stops are heavily used? Where might operational attention be needed? |
-| **Management** | Overall network performance, trends, comparisons between user types, high level KPIs |
-| **Supply team** | Demand patterns, geographic concentration, changes over time, potential areas for future service planning |
 
 ## 5. Architecture
 <img width="772" height="1144" alt="image" src="https://github.com/user-attachments/assets/44290631-795b-408f-bbf4-9e619f5c78c0" />
 
-## 6. Data Model
-### 6.1 Source data
-**Entity relationship Diagram :** Source system tables as delivered, before any dbt transformation
+## Data model
+
+### Source data
+Source tables as delivered, before any dbt transformation.
+
+<details>
+<summary>Show the entity relationship diagram</summary>
 
 ```mermaid
 erDiagram
@@ -212,7 +230,9 @@ erDiagram
   }
 ```
 
-### 6.2 Data Grain
+</details>
+
+### Data grain
 | Table | Grain (one row = …) | Primary key |
 |---|---|---|
 | ***bookings*** | One seat booked by one user for one direction of travel (a round trip = 2 rows) | `Booking ID` |
@@ -225,18 +245,84 @@ erDiagram
 | ***stops*** | One physical stop (2 per residential zone, 2 per business hub) | `Stop ID` |
 | ***promo_codes*** | One discount code | `Discount Code` |
 
-### 6.3 dbt models
-## 7. KPIs
-## 8. How to Run
+### dbt models
+Raw CSV files are loaded into DuckDB as text, then dbt transforms them in three layers:
+
+| Layer | Models | Role |
+|---|---|---|
+| Staging | 9 views | One per source table: rename columns, fix data types, remove duplicate bookings |
+| Intermediate | 3 | Bookings, trips and users enriched with their related tables |
+| Marts | 17, exported to CSV | One table per business need, ready for the dashboard |
+
+I chose one mart per business need instead of a star schema, because each dashboard chart can read a table that already has the right grain.
+
+| Topic | Marts |
+|---|---|
+| Bookings | `mart_bookings_kpis_daily`, `mart_peak_hour_demand` |
+| Bus lines | `mart_busline_weekly_performance`, `mart_busline_monthly_performance` |
+| Stops | `mart_stops_monthly`, `mart_stop_pairs_monthly` |
+| Users | `mart_users_kpis_weekly`, `mart_users_kpis_monthly`, `mart_new_users_activation_weekly`, `mart_new_users_activation_monthly`, `mart_users_retention_monthly` |
+| Revenue | `mart_revenue_daily`, `mart_revenue_busline_monthly` |
+| Promo codes | `mart_promo_codes_performance`, `mart_promo_usage_monthly` |
+| Drivers | `mart_drivers_monthly`, `mart_drivers_performance` |
 
 ## Dashboard
-Built with Streamlit on top of the dbt marts.
-
-### Overview
-![Overview page](docs/images/overview.png)
+Built with Streamlit on top of the dbt marts. The period, bus line and customer type filters stay the same from one page to the next. When a mart does not contain a filter's column, the page says so.
 
 ### Lines and stops
+Which lines earn the most, and where do passengers get on and off?
+
 ![Lines and stops page](docs/images/lines_stops.png)
 
 ### Riders
+Is the service gaining new riders, and do they come back?
+
 ![Riders page](docs/images/riders.png)
+
+## KPIs
+| KPI | Definition |
+|---|---|
+| Completion rate | Completed bookings / all bookings |
+| Cancellation rate | Cancelled bookings / all bookings |
+| No-show rate | No-show bookings / all bookings |
+| Bus fill rate | Seats booked / seats available |
+| On-time rate | Trips leaving at most 3 minutes late / all trips |
+| Net revenue | Paid and invoiced bookings, after discount, without VAT (MAD) |
+| Active riders | Users with at least one completed ride in the period |
+| Retention rate | Riders who rode again N months after their first month / riders who started that month |
+
+The no-show and on-time rates are calculated in the marts but are not on the dashboard yet.
+
+## How to run
+The project data is not in the repository. A script creates a small sample dataset so that anyone can run the project.
+
+```bash
+# 1. Install (on Windows, activate with .venv\Scripts\Activate.ps1)
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+# 2. Prepare dbt
+cp profiles.example.yml profiles.yml
+mkdir -p data/data_output
+dbt deps
+
+# 3. Create the sample data and load it into DuckDB
+python scripts/generate_sample_data.py
+python scripts/data_ingestion.py --raw-dir data/sample
+
+# 4. Build and test all the models
+dbt build
+
+# 5. Open the dashboard
+python -m streamlit run my_dashboard/app.py
+```
+
+To use your own files, put the CSVs in `data/raw` and run `python scripts/data_ingestion.py` instead of step 3. Do not load both datasets into the same DuckDB file, or their rows will be mixed.
+
+## Limits and next steps
+- The data is synthetic, so the results do not describe a real operator.
+- August 2025 is the first month of data, so all its riders count as new.
+- Next: a "Demand patterns" page with day of week, hour of day and weekday vs weekend.
+- Demand on holidays needs a holiday calendar in dbt.
+- Fill rate by hour and by day of week needs a new mart built from `int_trips_enriched`.
